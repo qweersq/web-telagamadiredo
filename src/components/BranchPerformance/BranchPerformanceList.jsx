@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import AnimatedButton from "../Design/AnimatedButton";
 import InfoModal from "../Modal/InfoModal";
 import { formatCurrency, formatNumber } from "../../utils/labelFormatter";
+import { getPaymentMethodIcon } from "./paymentMethodMeta";
 
 /**
  * Daftar performa outlet (Top Outlet) untuk beranda Supervisor.
@@ -22,6 +23,8 @@ import { formatCurrency, formatNumber } from "../../utils/labelFormatter";
  *                 `orders`     = jumlah order            `delta`  = % vs periode sebelumnya
  *                 Semua boleh dikosongkan / sebagian → UI otomatis tampil "—"
  * - periodLabel : teks periode untuk chip & label total, mis. "1 – 15 Okt 2026"
+ * - cashInByMethod : rincian uang masuk per metode pembayaran
+ *                    [{ method_code, method_name, total, transaction_count }]
  * - loading     : boolean
  * - onOpenDetail: (branch) => void — dipanggil saat baris diklik (opsional)
  */
@@ -29,6 +32,7 @@ const BranchPerformanceList = ({
   branches = [],
   metrics = {},
   periodLabel = "",
+  cashInByMethod = [],
   loading = false,
   onOpenDetail,
 }) => {
@@ -69,6 +73,11 @@ const BranchPerformanceList = ({
   const totalItems = rows.reduce((sum, row) => sum + (row.items ?? 0), 0);
   const totalOrders = rows.reduce((sum, row) => sum + (row.orders ?? 0), 0);
   const hasAnyMetric = rows.some((row) => row.revenue !== null);
+
+  // Rincian uang masuk per metode pembayaran (dari server, sudah urut terbesar).
+  const methodBreakdown = (Array.isArray(cashInByMethod) ? cashInByMethod : []).filter(
+    (item) => Number(item?.total) > 0
+  );
 
   const displayedRows = showAll ? rows : rows.slice(0, 5);
 
@@ -286,6 +295,23 @@ const BranchPerformanceList = ({
             )}
           </div>
         )}
+        {hasAnyMetric && methodBreakdown.length > 0 && (
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5 border-t border-telaga-100 pt-2">
+            <span className="text-[10px] uppercase tracking-wide text-telaga-900/40 font-montserrat">
+              Uang masuk
+            </span>
+            {methodBreakdown.map((item) => (
+              <span
+                key={`${item.method_code}-${item.method_name}`}
+                className="inline-flex items-center gap-1 rounded-full border border-telaga-100 bg-white px-2 py-0.5 text-[10px] text-telaga-900/60 font-montserrat"
+              >
+                <span aria-hidden="true">{getPaymentMethodIcon(item.method_code)}</span>
+                {item.method_name}
+                <span className="font-semibold text-telaga-900/80">{formatCurrency(item.total)}</span>
+              </span>
+            ))}
+          </div>
+        )}
       </div>
 
       <InfoModal
@@ -312,7 +338,7 @@ const BranchPerformanceList = ({
           {
             title: "Angka per Outlet",
             description:
-              "Omzet = total nilai pesanan pada periode ini (termasuk yang belum dibayar), sama dengan Laporan Operasional. Uang Masuk = uang yang benar-benar diterima menurut buku besar, sama dengan kartu Uang Masuk di Laporan Keuangan. Layanan = jumlah layanan/paket terjual, Item = jumlah tiket/barang terjual.",
+              "Omzet = total nilai pesanan pada periode ini (termasuk yang belum dibayar), sama dengan Laporan Operasional. Uang Masuk = uang yang benar-benar diterima menurut buku besar, sama dengan kartu Uang Masuk di Laporan Keuangan. Rincian di bawah baris total memecah Uang Masuk menurut akun pembayarannya (Tunai, QRIS, Transfer, dan sebagainya). Layanan = jumlah layanan/paket terjual, Item = jumlah tiket/barang terjual.",
             bgColor: "bg-senja-50",
             dotColor: "bg-senja-400",
             titleColor: "text-senja-700",

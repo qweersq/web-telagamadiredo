@@ -155,9 +155,11 @@ export const getPointReport = async (params) => {
 };
 
 // Get performance metrics per branch (beranda Supervisor "Top Cabang")
-// Response: { success, data: { [branch_id]: { revenue, cashIn, treatments, items, orders, delta } } }
+// Response: { success, data: { [branch_id]: { revenue, cashIn, treatments, items, orders, delta } },
+//             meta: { cashInByMethod: [{ method_code, method_name, total, transaction_count }] } }
 //   - revenue  = omzet, definisinya sama dengan "Laporan Operasional" owner
 //   - cashIn   = uang masuk dari buku besar, sama dengan kartu "Uang Masuk" di "Laporan Keuangan" owner
+//   - meta.cashInByMethod = rincian uang masuk per metode pembayaran (Tunai/QRIS/Transfer)
 //   - delta    = % omzet vs periode pembanding (rentang sama panjang sebelumnya), null kalau tidak ada pembanding
 export const getBranchesPerformance = async (params) => {
   try {

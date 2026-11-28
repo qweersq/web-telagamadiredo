@@ -3,6 +3,7 @@ import { getOperationalReport } from "../../pages/OPERASIONAL/api/operationalApi
 import AnimatedButton from "../Design/AnimatedButton";
 import { formatCurrency, formatNumber } from "../../utils/labelFormatter";
 import EmployeePerformancePanel from "../EmployeePerformance/EmployeePerformancePanel";
+import { getPaymentMethodIcon } from "./paymentMethodMeta";
 
 /**
  * Detail satu outlet untuk beranda Supervisor.
@@ -15,8 +16,9 @@ import EmployeePerformancePanel from "../EmployeePerformance/EmployeePerformance
  *     "Laporan Kinerja" milik owner. Angka-angkanya ikut rentang tanggal filter beranda.
  *
  * ⚠️ Batas data supervisor: hanya data OPERASIONAL outlet (omzet, order, layanan,
- * item, pelanggan, diskon) + aktivitas karyawan. Sengaja TIDAK menampilkan uang
- * keluar / beban / gaji / laba / kas — itu ranah owner (Laporan Keuangan).
+ * item, pelanggan, diskon) + aktivitas karyawan + total uang masuk beserta rincian
+ * metode pembayarannya. Sengaja TIDAK menampilkan uang keluar / beban / gaji / laba
+ * — itu ranah owner (Laporan Keuangan).
  *
  * Props:
  * - isOpen      : boolean
@@ -78,6 +80,13 @@ const BranchDetailModal = ({ isOpen, onClose, branch, dateRange, periodLabel = "
   const summary = report?.summary || {};
   const topServices = Array.isArray(report?.top_services) ? report.top_services.slice(0, 5) : [];
   const topItems = Array.isArray(report?.item_analysis) ? report.item_analysis.slice(0, 5) : [];
+
+  // Uang masuk menurut buku besar (kategori 'credit'), dipecah per metode pembayaran.
+  // `cash_in.total` = jumlah semua metode, jadi angkanya konsisten dengan baris
+  // "Uang masuk" di kartu Top Outlet beranda.
+  const cashInByMethod = (Array.isArray(report?.cash_in?.by_method) ? report.cash_in.by_method : [])
+    .filter((item) => Number(item?.total) > 0);
+  const cashInTotal = Number(report?.cash_in?.total) || 0;
 
   const isMitra = branch?.branch_type === "mitra";
 
@@ -222,6 +231,39 @@ const BranchDetailModal = ({ isOpen, onClose, branch, dateRange, periodLabel = "
                       </p>
                     </div>
                   ))}
+                </div>
+
+                {/* Uang masuk + rincian metode pembayaran */}
+                <div className="rounded-xl border border-telaga-100 bg-telaga-50/60 p-3">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <p className="text-[10px] uppercase tracking-wide text-telaga-900/40 font-montserrat">
+                      Uang Masuk
+                    </p>
+                    <p className="text-sm font-bold text-telaga-800 font-montserrat">
+                      {formatCurrency(cashInTotal)}
+                    </p>
+                  </div>
+                  {cashInByMethod.length > 0 ? (
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      {cashInByMethod.map((item) => (
+                        <span
+                          key={`${item.method_code}-${item.method_name}`}
+                          className="inline-flex items-center gap-1 rounded-full border border-telaga-100 bg-white px-2 py-0.5 text-[10px] text-telaga-900/60 font-montserrat"
+                          title={`${formatNumber(item.transaction_count)} transaksi`}
+                        >
+                          <span aria-hidden="true">{getPaymentMethodIcon(item.method_code)}</span>
+                          {item.method_name}
+                          <span className="font-semibold text-telaga-900/80">
+                            {formatCurrency(item.total)}
+                          </span>
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="mt-1.5 text-[11px] text-telaga-900/45 font-montserrat">
+                      Belum ada uang masuk pada periode ini
+                    </p>
+                  )}
                 </div>
 
                 {/* Layanan terpopuler */}

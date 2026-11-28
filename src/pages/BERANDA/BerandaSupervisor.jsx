@@ -106,6 +106,9 @@ const BerandaSupervisor = () => {
   const [branchMetrics, setBranchMetrics] = useState({});
   const [loadingMetrics, setLoadingMetrics] = useState(false);
 
+  // Rincian uang masuk per metode pembayaran (Tunai/QRIS/Transfer) dari `meta`.
+  const [cashInByMethod, setCashInByMethod] = useState([]);
+
   // Outlet yang sedang dibuka detailnya (modal)
   const [selectedBranch, setSelectedBranch] = useState(null);
 
@@ -135,7 +138,8 @@ const BerandaSupervisor = () => {
   // ===== Metrik per outlet (omzet, uang masuk, layanan, item) =====
   //
   // Endpoint: GET /operational/branches-performance?start_date=YYYY-MM-DD&end_date=YYYY-MM-DD
-  //   → { success: true, data: { [branch_id]: { revenue, cashIn, treatments, items, orders, delta } } }
+  //   → { success: true, data: { [branch_id]: { revenue, cashIn, treatments, items, orders, delta } },
+  //       meta: { cashInByMethod: [{ method_code, method_name, total, transaction_count }] } }
   //
   // Definisi (mengikuti laporan KATSIKAT — dijaga persis di sisi server supaya
   // rumusnya hanya ada di satu tempat):
@@ -161,12 +165,15 @@ const BerandaSupervisor = () => {
 
       if (response?.success && response.data) {
         setBranchMetrics(response.data);
+        setCashInByMethod(Array.isArray(response.meta?.cashInByMethod) ? response.meta.cashInByMethod : []);
       } else {
         setBranchMetrics({});
+        setCashInByMethod([]);
       }
     } catch (error) {
       console.error("❌ BerandaSupervisor - Gagal memuat performa outlet:", error);
       setBranchMetrics({});
+      setCashInByMethod([]);
     } finally {
       setLoadingMetrics(false);
     }
@@ -299,6 +306,7 @@ const BerandaSupervisor = () => {
             <BranchPerformanceList
               branches={branches}
               metrics={branchMetrics}
+              cashInByMethod={cashInByMethod}
               periodLabel={periodLabel}
               loading={loadingBranches || loadingMetrics}
               onOpenDetail={(branch) => setSelectedBranch(branch)}
