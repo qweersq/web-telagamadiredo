@@ -78,7 +78,6 @@ const BranchDetailModal = ({ isOpen, onClose, branch, dateRange, periodLabel = "
   if (!isOpen) return null;
 
   const summary = report?.summary || {};
-  const topServices = Array.isArray(report?.top_services) ? report.top_services.slice(0, 5) : [];
   const topItems = Array.isArray(report?.item_analysis) ? report.item_analysis.slice(0, 5) : [];
   // Rincian seluruh layanan/produk yang dipesan pada periode (tanpa limit),
   // lengkap dengan kuantitas ("Popmie ×17").
@@ -273,58 +272,19 @@ const BranchDetailModal = ({ isOpen, onClose, branch, dateRange, periodLabel = "
                   )}
                 </div>
 
-                {/* Layanan terpopuler */}
-                <div>
-                  <h4 className="mb-2.5 text-sm font-bold text-telaga-950 font-montserrat">
-                    Layanan Terpopuler
-                  </h4>
-                  {topServices.length > 0 ? (
-                    <div className="space-y-2">
-                      {topServices.map((service, index) => (
-                        <div
-                          key={`${service.treatment_name}-${index}`}
-                          className="flex items-center justify-between gap-3 rounded-xl border border-telaga-100 bg-krem p-2.5"
-                        >
-                          <div className="flex min-w-0 items-center gap-2.5">
-                            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-telaga-50 text-[11px] font-bold text-telaga-700">
-                              {index + 1}
-                            </span>
-                            <div className="min-w-0">
-                              <p className="truncate text-sm font-semibold text-telaga-950 font-montserrat">
-                                {service.treatment_name}
-                              </p>
-                              <p className="truncate text-[11px] text-telaga-900/45 font-montserrat">
-                                {formatNumber(service.total_orders)} pesanan
-                                {service.type_service ? ` · ${service.type_service}` : ""}
-                              </p>
-                            </div>
-                          </div>
-                          <p className="shrink-0 text-xs font-semibold text-telaga-900/80 font-montserrat">
-                            {formatCurrency(service.total_revenue)}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="rounded-xl border border-dashed border-telaga-200 bg-krem px-4 py-6 text-center">
-                      <p className="text-xs text-telaga-900/55 font-montserrat">
-                        Belum ada layanan pada periode ini
-                      </p>
-                    </div>
-                  )}
-                </div>
-
                 {/* Rincian pesanan — semua layanan/produk yang dipesan + kuantitas */}
-                {orderedItems.length > 0 && (
-                  <div>
-                    <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-                      <h4 className="text-sm font-bold text-telaga-950 font-montserrat">
-                        Rincian Pesanan
-                      </h4>
+                <div>
+                  <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                    <h4 className="text-sm font-bold text-telaga-950 font-montserrat">
+                      Rincian Pesanan
+                    </h4>
+                    {orderedItems.length > 0 && (
                       <span className="text-[11px] text-telaga-900/45 font-montserrat">
                         {formatNumber(orderedItems.length)} jenis · {formatNumber(orderedTotalQty)} item
                       </span>
-                    </div>
+                    )}
+                  </div>
+                  {orderedItems.length > 0 ? (
                     <div className="divide-y divide-telaga-100 overflow-hidden rounded-xl border border-telaga-100 bg-krem">
                       {orderedItems.map((item, index) => (
                         <div
@@ -356,8 +316,14 @@ const BranchDetailModal = ({ isOpen, onClose, branch, dateRange, periodLabel = "
                         </div>
                       ))}
                     </div>
-                  </div>
-                )}
+                  ) : (
+                    <div className="rounded-xl border border-dashed border-telaga-200 bg-krem px-4 py-6 text-center">
+                      <p className="text-xs text-telaga-900/55 font-montserrat">
+                        Belum ada pesanan pada periode ini
+                      </p>
+                    </div>
+                  )}
+                </div>
 
                 {/* Item terbanyak — hanya untuk tenant yang memakai data item (mis. sepatu) */}
                 {topItems.length > 0 && (
