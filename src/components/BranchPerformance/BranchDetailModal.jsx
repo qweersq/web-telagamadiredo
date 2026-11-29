@@ -80,6 +80,13 @@ const BranchDetailModal = ({ isOpen, onClose, branch, dateRange, periodLabel = "
   const summary = report?.summary || {};
   const topServices = Array.isArray(report?.top_services) ? report.top_services.slice(0, 5) : [];
   const topItems = Array.isArray(report?.item_analysis) ? report.item_analysis.slice(0, 5) : [];
+  // Rincian seluruh layanan/produk yang dipesan pada periode (tanpa limit),
+  // lengkap dengan kuantitas ("Popmie ×17").
+  const orderedItems = Array.isArray(report?.ordered_items) ? report.ordered_items : [];
+  const orderedTotalQty = orderedItems.reduce(
+    (total, item) => total + (Number(item.total_qty) || 0),
+    0
+  );
 
   // Uang masuk menurut buku besar (kategori 'credit'), dipecah per metode pembayaran.
   // `cash_in.total` = jumlah semua metode, jadi angkanya konsisten dengan baris
@@ -307,12 +314,57 @@ const BranchDetailModal = ({ isOpen, onClose, branch, dateRange, periodLabel = "
                   )}
                 </div>
 
-                {/* Item terbanyak */}
-                <div>
-                  <h4 className="mb-2.5 text-sm font-bold text-telaga-950 font-montserrat">
-                    Item Terbanyak
-                  </h4>
-                  {topItems.length > 0 ? (
+                {/* Rincian pesanan — semua layanan/produk yang dipesan + kuantitas */}
+                {orderedItems.length > 0 && (
+                  <div>
+                    <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                      <h4 className="text-sm font-bold text-telaga-950 font-montserrat">
+                        Rincian Pesanan
+                      </h4>
+                      <span className="text-[11px] text-telaga-900/45 font-montserrat">
+                        {formatNumber(orderedItems.length)} jenis · {formatNumber(orderedTotalQty)} item
+                      </span>
+                    </div>
+                    <div className="divide-y divide-telaga-100 overflow-hidden rounded-xl border border-telaga-100 bg-krem">
+                      {orderedItems.map((item, index) => (
+                        <div
+                          key={item.treatment_id ?? `${item.treatment_name}-${index}`}
+                          className="flex items-center justify-between gap-3 px-2.5 py-2"
+                        >
+                          <div className="flex min-w-0 items-center gap-2.5">
+                            <span className="w-4 shrink-0 text-right text-[11px] font-semibold text-telaga-900/35 font-montserrat">
+                              {index + 1}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-semibold text-telaga-950 font-montserrat">
+                                {item.treatment_name}
+                              </p>
+                              <p className="truncate text-[11px] text-telaga-900/45 font-montserrat">
+                                {formatNumber(item.total_orders)} pesanan
+                                {item.type_service ? ` · ${item.type_service}` : ""}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-2">
+                            <span className="rounded-md bg-senja-50 px-1.5 py-0.5 text-[11px] font-bold text-senja-700 font-montserrat">
+                              ×{formatNumber(item.total_qty)}
+                            </span>
+                            <span className="text-xs font-semibold text-telaga-900/80 font-montserrat">
+                              {formatCurrency(item.total_revenue)}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Item terbanyak — hanya untuk tenant yang memakai data item (mis. sepatu) */}
+                {topItems.length > 0 && (
+                  <div>
+                    <h4 className="mb-2.5 text-sm font-bold text-telaga-950 font-montserrat">
+                      Item Terbanyak
+                    </h4>
                     <div className="space-y-2">
                       {topItems.map((item, index) => (
                         <div
@@ -339,14 +391,8 @@ const BranchDetailModal = ({ isOpen, onClose, branch, dateRange, periodLabel = "
                         </div>
                       ))}
                     </div>
-                  ) : (
-                    <div className="rounded-xl border border-dashed border-telaga-200 bg-krem px-4 py-6 text-center">
-                      <p className="text-xs text-telaga-900/55 font-montserrat">
-                        Belum ada item pada periode ini
-                      </p>
-                    </div>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
             )}
           </div>
