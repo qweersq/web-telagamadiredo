@@ -21,8 +21,11 @@ import {
   buildSummary,
   bundleToCartItem,
   clearOrderSession,
+  forgetOrderRef,
   getPhoneState,
+  getRememberedOrderRef,
   loadOrderSession,
+  rememberOrderRef,
   saveOrderSession,
   useCountdown,
 } from "./publicOrderUtils";
@@ -99,6 +102,9 @@ const PublicMenuFlow = () => {
   // Catatan per item: `+` membuka sheet dulu, baru masuk keranjang.
   const [noteSheet, setNoteSheet] = useState(null);
   const hydratedRef = useRef(false);
+  // Order yang dipulihkan dari `?ref=` di URL (tahan reload / tab ditutup)
+  const [resumingOrder, setResumingOrder] = useState(() => Boolean(getRememberedOrderRef()));
+  const resumingOrderRef = useRef(resumingOrder);
 
   const menu = tokenState.menu || [];
   const bundles = tokenState.bundles || [];
@@ -128,6 +134,62 @@ const PublicMenuFlow = () => {
     };
   }, [token]);
 
+  // 1b. Pulihkan order yang masih berjalan (reload / link dibuka ulang).
+  // Sumber kebenaran tetap server: cukup `merchant_ref` dari URL, lalu tanya status.
+  useEffect(() => {
+    const merchantRef = getRememberedOrderRef();
+    if (!merchantRef) {
+      resumingOrderRef.current = false;
+      setResumingOrder(false);
+      return;
+    }
+
+    let cancelled = false;
+
+    fetchPublicOrderStatus(merchantRef)
+      .then((data) => {
+        if (cancelled) return;
+        const restored = adaptOrderResponse(data);
+
+        setOrder(restored);
+        setMethod(restored.method);
+        if (restored.customer_name) {
+          setCustomer((prev) => ({ ...prev, name: restored.customer_name || prev.name }));
+        }
+        clearOrderSession();
+
+        if (restored.viewStatus === "paid") {
+          setResultStatus("paid");
+          setStep(STEPS.RESULT);
+        } else if (restored.viewStatus === "expired") {
+          setResultStatus("expired");
+          setStep(STEPS.RESULT);
+        } else if (restored.viewStatus === "failed") {
+          setResultStatus("failed");
+          setStep(STEPS.RESULT);
+        } else if (restored.method === "cashier") {
+          setResultStatus("waiting_cashier");
+          setStep(STEPS.RESULT);
+        } else {
+          setStep(STEPS.QRIS);
+        }
+      })
+      .catch(() => {
+        // Ref tidak dikenal — mulai bersih dari menu
+        if (cancelled) return;
+        forgetOrderRef();
+      })
+      .finally(() => {
+        if (cancelled) return;
+        resumingOrderRef.current = false;
+        setResumingOrder(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // 2. Pulihkan draft keranjang (sekali, setelah token valid)
   useEffect(() => {
     if (tokenState.status !== "valid" || hydratedRef.current) return;
@@ -145,7 +207,10 @@ const PublicMenuFlow = () => {
     setCart(restoredCart);
     setCustomer({ ...EMPTY_CUSTOMER, ...(saved.customer || {}) });
     if (saved.method) setMethod(saved.method);
-    if (restoredCart.length && RESUMABLE_STEPS.includes(saved.step)) setStep(saved.step);
+    // Order yang sedang dipulihkan menentukan step-nya sendiri
+    if (!resumingOrderRef.current && restoredCart.length && RESUMABLE_STEPS.includes(saved.step)) {
+      setStep(saved.step);
+    }
   }, [tokenState.status, menu]);
 
   // 3. Simpan draft — jangan simpan saat sudah masuk pembayaran/hasil
@@ -155,10 +220,12 @@ const PublicMenuFlow = () => {
     saveOrderSession({ cart, customer, method, step });
   }, [cart, customer, method, step]);
 
-  // 4. Keranjang kosong tidak boleh berada di step lanjutan (mis. setelah refresh)
+  // 4. Keranjang kosong tidak boleh berada di step lanjutan (mis. setelah refresh).
+  // Order yang dipulihkan tidak butuh cart, jadi jangan dipaksa kembali ke menu.
   useEffect(() => {
+    if (order) return;
     if (step !== STEPS.MENU && cart.length === 0) setStep(STEPS.MENU);
-  }, [step, cart.length]);
+  }, [step, cart.length, order]);
 
   const qrisSeconds = useMemo(() => {
     if (!order?.expires_at) return QRIS_TIMEOUT_MINUTES * 60;
@@ -166,9 +233,17 @@ const PublicMenuFlow = () => {
     return diff > 0 ? diff : 0;
   }, [order?.expires_at, order?.merchant_ref]);
 
+  // Sisa waktu bayar di kasir juga dihitung dari `expires_at` server,
+  // supaya hitungannya tetap benar setelah reload.
+  const cashierSeconds = useMemo(() => {
+    if (!order?.expires_at) return CASHIER_TIMEOUT_MINUTES * 60;
+    const diff = Math.round((new Date(order.expires_at).getTime() - Date.now()) / 1000);
+    return diff > 0 ? diff : 0;
+  }, [order?.expires_at, order?.merchant_ref]);
+
   const qrisCountdown = useCountdown(qrisSeconds, step === STEPS.QRIS, order?.merchant_ref);
   const cashierCountdown = useCountdown(
-    CASHIER_TIMEOUT_MINUTES * 60,
+    cashierSeconds,
     step === STEPS.RESULT && resultStatus === "waiting_cashier",
     order?.merchant_ref
   );
@@ -339,6 +414,7 @@ const PublicMenuFlow = () => {
 
   const resetFlow = () => {
     clearOrderSession();
+    forgetOrderRef();
     setCart([]);
     setCustomer(EMPTY_CUSTOMER);
     setMethod("qris");
@@ -386,6 +462,7 @@ const PublicMenuFlow = () => {
       );
       const created = adaptOrderResponse(data);
       setOrder(created);
+      rememberOrderRef(created.merchant_ref);
 
       if (created.method === "qris") {
         setStep(STEPS.QRIS);
@@ -455,6 +532,7 @@ const PublicMenuFlow = () => {
       const data = await switchPublicOrderToCashier(order.merchant_ref);
       setMethod("cashier");
       setOrder(adaptOrderResponse(data));
+      rememberOrderRef(order.merchant_ref);
       setResultStatus("waiting_cashier");
       setStep(STEPS.RESULT);
     } catch (error) {
@@ -464,12 +542,12 @@ const PublicMenuFlow = () => {
     }
   };
 
-  if (tokenState.status === "checking") {
+  if (tokenState.status === "checking" || resumingOrder) {
     return (
       <PublicStateScreen
         tone="loading"
-        title="Menyiapkan menu…"
-        message="Sebentar ya, kami sedang memuat menu untuk meja kamu."
+        title={resumingOrder ? "Memuat status pesanan…" : "Menyiapkan menu…"}
+        message="Sebentar ya, kami sedang memuat pesanan kamu."
       />
     );
   }

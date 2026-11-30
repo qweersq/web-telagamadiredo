@@ -167,6 +167,52 @@ export const clearOrderSession = () => {
   }
 };
 
+const ORDER_REF_PARAM = "ref";
+
+/**
+ * Simpan referensi order aktif di URL (`?ref=`).
+ *
+ * URL dipakai (bukan sessionStorage) karena sekaligus:
+ * - tahan reload / tab ditutup-buka di HP customer,
+ * - bisa dibagikan atau dibuka di HP lain,
+ * - tidak nyangkut saat customer scan QR meja lagi (URL baru tanpa `ref` = mulai dari menu).
+ * Status pesanan tetap diambil dari server, jadi tidak ada data yang bisa dimanipulasi.
+ */
+export const rememberOrderRef = (merchantRef) => {
+  if (!merchantRef) return;
+
+  try {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get(ORDER_REF_PARAM) !== merchantRef) {
+      url.searchParams.set(ORDER_REF_PARAM, merchantRef);
+      window.history.replaceState(window.history.state, "", url);
+    }
+  } catch {
+    // browser menolak ubah URL — status hanya hilang setelah reload
+  }
+};
+
+/** Referensi order dari URL, mis. `/cafe-hasil-boemi/TOKEN?ref=REF`. */
+export const getRememberedOrderRef = () => {
+  try {
+    return new URL(window.location.href).searchParams.get(ORDER_REF_PARAM);
+  } catch {
+    return null;
+  }
+};
+
+export const forgetOrderRef = () => {
+  try {
+    const url = new URL(window.location.href);
+    if (url.searchParams.has(ORDER_REF_PARAM)) {
+      url.searchParams.delete(ORDER_REF_PARAM);
+      window.history.replaceState(window.history.state, "", url);
+    }
+  } catch {
+    // abaikan
+  }
+};
+
 /** Label penyajian untuk ditampilkan di ringkasan/struk. */
 export const getServeLabel = ({ serve_mode, landmark }) =>
   serve_mode === "takeaway" || !landmark

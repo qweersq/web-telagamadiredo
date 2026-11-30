@@ -39,6 +39,14 @@ export default {
           900: '#7C2D12',
         },
         krem: '#FFFBF5',
+        // Palet brand Hasil Boemi (alam Telaga Madiredo)
+        boemi: {
+          forest: '#31432a', // hijau dalam
+          sage: '#e1e4bc',   // hijau muda
+          cream: '#f7eec7',  // krem
+          earth: '#342923',  // coklat tua
+          sky: '#b7dbe8',    // biru langit
+        },
       },
     },
   },

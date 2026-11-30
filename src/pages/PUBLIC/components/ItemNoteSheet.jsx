@@ -35,36 +35,42 @@ const ItemNoteSheet = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-telaga-950/50"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-boemi-earth/55 backdrop-blur-[2px]"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-t-3xl bg-white p-4 pb-5 shadow-2xl"
+        className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl border-t-4 border-boemi-forest bg-white p-4 pb-5 shadow-2xl"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-telaga-200" />
+        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-boemi-sage" />
 
-        <div className="flex items-start gap-2">
-          <span className="text-2xl leading-none">{item.emoji || "🍽️"}</span>
+        <div className="flex items-start gap-2.5">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-boemi-cream text-xl ring-1 ring-boemi-sage/70">
+            {item.emoji || "🍽️"}
+          </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-bold text-telaga-950 font-montserrat">
+            <p className="truncate text-sm font-bold text-boemi-earth font-montserrat">
               {item.name}
             </p>
-            <p className="text-[11px] text-telaga-900/45 font-montserrat">
+            <p className="text-[11px] text-boemi-earth/45 font-montserrat">
               {ITEM_NOTE.title}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg px-2 py-1 text-sm font-bold text-telaga-900/40 hover:bg-telaga-50"
+            aria-label="Tutup"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-boemi-sage/50 text-boemi-forest transition-colors hover:bg-boemi-sage"
           >
-            ✕
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" className="h-3.5 w-3.5" aria-hidden>
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
           </button>
         </div>
 
-        <div className="mt-3">
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-telaga-900/40 font-montserrat">
+        <div className="mt-4">
+          <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-boemi-forest/60 font-montserrat">
+            <span aria-hidden className="h-3 w-0.5 rounded-full bg-boemi-forest" />
             Penyajian
           </p>
           <div className="mt-1.5 grid grid-cols-2 gap-2">
@@ -75,20 +81,28 @@ const ItemNoteSheet = ({
                   key={option.id}
                   type="button"
                   onClick={() => setServe(option.id)}
-                  className={`flex items-center justify-center gap-1.5 rounded-xl border px-2 py-2 transition-all active:scale-95 ${
+                  className={`relative flex items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 transition-all active:scale-95 ${
                     active
-                      ? "border-telaga-500 bg-telaga-50"
-                      : "border-telaga-100 bg-white"
+                      ? "border-boemi-forest bg-boemi-forest text-boemi-cream shadow-sm shadow-boemi-forest/25"
+                      : "border-boemi-sage bg-boemi-cream/50 text-boemi-earth/70 hover:bg-boemi-cream"
                   }`}
                 >
                   <span className="text-sm leading-none">{option.emoji}</span>
-                  <span
-                    className={`text-[11px] font-bold font-montserrat ${
-                      active ? "text-telaga-800" : "text-telaga-900/60"
-                    }`}
-                  >
-                    {option.label}
-                  </span>
+                  <span className="text-[11px] font-bold font-montserrat">{option.label}</span>
+                  {active && (
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={3}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="absolute right-1.5 top-1.5 h-3 w-3"
+                      aria-hidden
+                    >
+                      <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                  )}
                 </button>
               );
             })}
@@ -96,19 +110,20 @@ const ItemNoteSheet = ({
         </div>
 
         {item.description && (
-          <div className="mt-3 rounded-2xl border border-senja-100 bg-gradient-to-br from-senja-50 to-telaga-50/60 p-3 shadow-sm">
-            <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-senja-700 font-montserrat">
+          <div className="mt-3 rounded-2xl border border-boemi-sage bg-gradient-to-br from-boemi-cream/80 to-boemi-sky/25 p-3 shadow-sm">
+            <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-boemi-forest font-montserrat">
               <span className="text-xs leading-none">📋</span>
               Deskripsi produk
             </p>
-            <p className="mt-1 border-l-2 border-senja-300 pl-2 text-xs font-medium leading-relaxed text-telaga-900/80 font-montserrat">
+            <p className="mt-1 border-l-2 border-boemi-forest/40 pl-2 text-xs font-medium leading-relaxed text-boemi-earth/80 font-montserrat">
               {item.description}
             </p>
           </div>
         )}
 
-        <div className="mt-3">
-          <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-telaga-900/40 font-montserrat">
+        <div className="mt-4">
+          <p className="mb-1.5 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-boemi-forest/60 font-montserrat">
+            <span aria-hidden className="h-3 w-0.5 rounded-full bg-boemi-forest" />
             Catatan
           </p>
           <div className="relative">
@@ -118,9 +133,13 @@ const ItemNoteSheet = ({
               onChange={(event) => setValue(event.target.value.slice(0, ITEM_NOTE.maxLength))}
               placeholder={ITEM_NOTE.hint}
               rows={4}
-              className="w-full resize-none rounded-xl border border-telaga-100 bg-white px-3 py-2.5 pb-6 text-sm leading-relaxed text-telaga-900 outline-none transition-colors placeholder:text-telaga-900/30 focus:border-telaga-400 font-montserrat"
+              className="w-full resize-none rounded-xl border border-boemi-sage bg-boemi-cream/40 px-3 py-2.5 pb-6 text-sm leading-relaxed text-boemi-earth outline-none transition-all placeholder:text-boemi-earth/35 focus:border-boemi-forest focus:bg-white focus:ring-2 focus:ring-boemi-sky/60 font-montserrat"
             />
-            <span className="pointer-events-none absolute bottom-2 right-3 text-[10px] text-telaga-900/30 font-montserrat">
+            <span
+              className={`pointer-events-none absolute bottom-2 right-3 text-[10px] font-semibold font-montserrat ${
+                value.length >= ITEM_NOTE.maxLength ? "text-senja-600" : "text-boemi-earth/30"
+              }`}
+            >
               {value.length}/{ITEM_NOTE.maxLength}
             </span>
           </div>
@@ -130,14 +149,14 @@ const ItemNoteSheet = ({
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 rounded-xl border border-telaga-200 px-3 py-2.5 text-xs font-bold text-telaga-700 font-montserrat transition-all active:scale-95"
+            className="flex-1 rounded-xl border border-boemi-sage px-3 py-2.5 text-xs font-bold text-boemi-earth/70 font-montserrat transition-all active:scale-95 hover:bg-boemi-cream/60"
           >
             Batal
           </button>
           <button
             type="button"
             onClick={submit}
-            className="flex-[1.6] rounded-xl bg-telaga-700 px-3 py-2.5 text-xs font-bold text-white font-montserrat transition-all active:scale-95"
+            className="flex-[1.6] rounded-xl bg-boemi-forest px-3 py-2.5 text-xs font-bold text-boemi-cream font-montserrat shadow-sm shadow-boemi-forest/25 transition-all active:scale-95 hover:bg-boemi-earth"
           >
             {mode === "edit"
               ? "Simpan catatan"
@@ -150,8 +169,8 @@ const ItemNoteSheet = ({
         {mode === "edit" && clean && (
           <button
             type="button"
-            onClick={() => onSubmit?.("")}
-            className="mt-2 w-full rounded-xl px-3 py-2 text-[11px] font-semibold text-senja-600 font-montserrat hover:bg-senja-50"
+            onClick={() => onSubmit?.("", serve)}
+            className="mt-2 w-full rounded-xl px-3 py-2 text-[11px] font-semibold text-senja-600 font-montserrat transition-colors hover:bg-senja-50"
           >
             Hapus catatan
           </button>
