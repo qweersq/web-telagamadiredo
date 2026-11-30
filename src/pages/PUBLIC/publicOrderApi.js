@@ -44,7 +44,7 @@ export const fetchPublicMenu = (token) =>
 
 /**
  * Buat draft pesanan. Order sungguhan baru dibuat setelah pembayaran lunas.
- * @param {{token:string, customer:{name:string, phone?:string}, items:Array<{treatment_id:number, quantity:number}>, serve_mode:string, landmark?:string, note?:string, method:'QRIS'|'CASHIER'}} payload
+ * @param {{token:string, customer:{name:string, phone?:string}, items:Array<{treatment_id:number, quantity:number}>, serve_mode:string, landmark?:string, packaging?:'makan-di-tempat'|'dibungkus', note?:string, method:'QRIS'|'CASHIER'}} payload
  */
 export const createPublicOrder = (payload) =>
   request({ url: "/public-order/orders", method: "post", data: payload });

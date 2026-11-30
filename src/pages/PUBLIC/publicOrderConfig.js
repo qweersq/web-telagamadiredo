@@ -58,8 +58,9 @@ export const ORDER_NOT_ARRIVED = {
 };
 
 /**
- * Pilihan penyajian. `id` memakai nilai yang sudah dipakai backend:
- * 'dine-in' | 'takeaway'.
+ * Cara pesanan diterima: diantar ke patokan atau diambil di cafe.
+ * `id` memakai nilai yang sudah dipakai backend: 'dine-in' | 'takeaway'.
+ * Untuk pilihan dibungkus / tidak, lihat PACKAGING_MODES.
  */
 export const SERVE_MODES = [
   {
@@ -73,6 +74,25 @@ export const SERVE_MODES = [
     emoji: "🏪",
     label: `Ambil di ${PICKUP_INFO.title}`,
     description: PICKUP_INFO.note,
+  },
+];
+
+/**
+ * Pilihan penyajian: dibungkus atau dimakan di tempat.
+ * Beda dengan SERVE_MODES yang mengatur cara pesanan diterima.
+ */
+export const PACKAGING_MODES = [
+  {
+    id: "makan-di-tempat",
+    emoji: "🍽️",
+    label: "Makan di tempat",
+    description: "Disajikan tanpa bungkus, siap disantap di Telaga.",
+  },
+  {
+    id: "dibungkus",
+    emoji: "🛍️",
+    label: "Dibungkus",
+    description: "Dikemas rapi supaya mudah dibawa jalan-jalan.",
   },
 ];
 

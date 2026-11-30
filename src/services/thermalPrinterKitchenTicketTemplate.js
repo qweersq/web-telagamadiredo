@@ -143,7 +143,7 @@ export function generateKitchenTicket(ticket, index, total) {
   const itemLines = ticket.items
     .map((row) => {
       const lines = [`${row.qty}x ${formatKitchenText(row.treatment_name)}`];
-      lines.push(`   Penyajian : ${row.serve_mode}`);
+      lines.push(`   Penyajian : ${row.packaging || row.serve_mode}`);
       if (row.options.length) {
         row.options.forEach((option) => lines.push(`   - ${formatKitchenText(option)}`));
       }
@@ -162,7 +162,7 @@ No. Nota  : ${ticket.order_code || '-'}
 Tanggal   : ${printedAt}
 Kasir     : ${ticket.cashier_name || '-'}
 Tipe      : ${ticket.order_type || '-'}
-${ticket.table_number ? `Meja      : ${ticket.table_number}\n` : ''}Tamu      : ${ticket.customer_name || '-'}
+${ticket.serve_line ? `Antar     : ${ticket.serve_line}\n` : ''}${ticket.table_number ? `Meja      : ${ticket.table_number}\n` : ''}Tamu      : ${ticket.customer_name || '-'}
 ${ticket.selling_branch_name && ticket.selling_branch_name !== ticket.production_branch_name
     ? `Order dr  : ${ticket.selling_branch_name}\n`
     : ''}--------------------------------

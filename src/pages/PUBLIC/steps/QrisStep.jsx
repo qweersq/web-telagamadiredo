@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { formatCurrency } from "../../../utils/labelFormatter";
-import { buildDummyQrMatrix, getServeLabel } from "../publicOrderUtils";
+import { buildDummyQrMatrix, getPackagingLabel, getServeLabel } from "../publicOrderUtils";
 
 // Tripay sandbox mengembalikan `qr_string` berupa penanda ("SANDBOX MODE"),
 // bukan payload EMV. Hanya generate QR dari string yang panjangnya wajar.
@@ -166,11 +166,19 @@ const QrisStep = ({
             </li>
           ))}
         </ul>
-        <div className="mt-1.5 flex items-center justify-between gap-2 border-t border-telaga-100 pt-1.5 text-[11px] font-montserrat">
-          <span className="text-telaga-900/50">Penyajian</span>
-          <span className="truncate font-semibold text-telaga-900/80">
-            {getServeLabel(order)}
-          </span>
+        <div className="mt-1.5 space-y-1 border-t border-telaga-100 pt-1.5 text-[11px] font-montserrat">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-telaga-900/50">Penyajian</span>
+            <span className="truncate font-semibold text-telaga-900/80">
+              {getPackagingLabel(order)}
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-telaga-900/50">Antar / ambil</span>
+            <span className="truncate font-semibold text-telaga-900/80">
+              {getServeLabel(order)}
+            </span>
+          </div>
         </div>
       </div>
 

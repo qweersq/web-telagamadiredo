@@ -79,6 +79,7 @@ const EMPTY_CUSTOMER = {
   note: "",
   serve_mode: "",
   landmark: "",
+  packaging: "makan-di-tempat",
 };
 
 const PublicMenuFlow = () => {
