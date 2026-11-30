@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { ShiftProvider } from './contexts/ShiftContext';
 import VersionUpdateBanner from './components/VersionUpdateBanner';
@@ -74,6 +74,7 @@ import PengaturanSistem from './pages/PENGATURAN/PengaturanSistem';
 import PrinterSettings from './pages/PENGATURAN/PrinterSettings';
 import InvoiceDigitalSettings from './pages/PENGATURAN/InvoiceDigitalSettings';
 import PointsSettings from './pages/PENGATURAN/PointsSettings';
+import PesananOnlineSetting from './pages/ORDER/PesananOnlineSetting';
 import WaSetup from './pages/WA_SETUP/WaSetup';
 import ManajemenKaryawan from './pages/MANAJEMEN_KARYAWAN/ManajemenKaryawan';
 import WorkSchedulePage from './pages/MANAJEMEN_KARYAWAN/WorkSchedulePage';
@@ -142,6 +143,7 @@ import BillingActiveTenantPayment from './pages/BILLING/BillingActiveTenantPayme
 import BillingActiveTenantHistory from './pages/BILLING/BillingActiveTenantHistory';
 import BillingActiveTenantChangePlan from './pages/BILLING/BillingActiveTenantChangePlan';
 import InactiveBillingPage from './pages/INACTIVEBILLING/InactiveBillingPage';
+import PublicMenuFlow from './pages/PUBLIC/PublicMenuFlow';
 
 // Komponen untuk mengecek auth
 const AuthCheck = ({ children }) => {
@@ -149,6 +151,12 @@ const AuthCheck = ({ children }) => {
   // Attendance logic will be handled in NavigationModal instead
 
   return children;
+};
+
+// Tautan QR lama (/m/:token) dialihkan ke path branded /cafe-hasil-boemi/:token.
+const LegacyMenuRedirect = () => {
+  const { token } = useParams();
+  return <Navigate to={token ? `/cafe-hasil-boemi/${token}` : '/cafe-hasil-boemi'} replace />;
 };
 
 function App() {
@@ -231,6 +239,11 @@ function App() {
             <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
             <Route path="/delete-account" element={<DeleteAccount />} />
             <Route path="/custom-order" element={<CustomOrderPage />} />
+            <Route path="/cafe-hasil-boemi/:token" element={<PublicMenuFlow />} />
+            <Route path="/cafe-hasil-boemi" element={<PublicMenuFlow />} />
+            {/* Tautan QR lama /m/:token tetap jalan, dialihkan ke path baru */}
+            <Route path="/m/:token" element={<LegacyMenuRedirect />} />
+            <Route path="/m" element={<Navigate to="/cafe-hasil-boemi" replace />} />
             <Route path="/ai-credit" element={<AICreditPage />} />
             <Route path="/order" element={<OrderForm />} />
             <Route path="/verify-wa" element={<VerifyWA />} />
@@ -424,6 +437,14 @@ function App() {
               <RoleRedirect allowedRoles={BERANDA_ACCESS['/berandaowner']}>
                 <ShiftProviderWrapper>
                   <BerandaOwner />
+                </ShiftProviderWrapper>
+              </RoleRedirect>
+            } />
+
+            <Route path="/pesanan-online" element={
+              <RoleRedirect allowedRoles={['superadmin']}>
+                <ShiftProviderWrapper>
+                  <PesananOnlineSetting />
                 </ShiftProviderWrapper>
               </RoleRedirect>
             } />

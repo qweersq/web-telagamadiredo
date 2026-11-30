@@ -36,20 +36,26 @@ const buildToast = (payload) => {
  * ada pesanan baru tanpa menunggu polling berikutnya.
  *
  * @param {object}   options
- * @param {boolean}  options.enabled   matikan seluruh fitur
- * @param {Function} options.onRefresh dipanggil (debounced) saat ada pesanan baru
+ * @param {boolean}  options.enabled        matikan seluruh fitur
+ * @param {Function} options.onRefresh      dipanggil (debounced) saat ada pesanan baru
+ * @param {Function} options.onOnlineOrder  dipanggil saat ada draft pesanan online baru
  */
-const useOrderAlert = ({ enabled = true, onRefresh } = {}) => {
+const useOrderAlert = ({ enabled = true, onRefresh, onOnlineOrder } = {}) => {
   const sound = useOrderSound();
   const [toasts, setToasts] = useState([]);
   const userIdRef = useRef(null);
   const timersRef = useRef(new Map());
   const refreshRef = useRef(onRefresh);
+  const onlineOrderRef = useRef(onOnlineOrder);
   const soundRef = useRef(sound);
 
   useEffect(() => {
     refreshRef.current = onRefresh;
   }, [onRefresh]);
+
+  useEffect(() => {
+    onlineOrderRef.current = onOnlineOrder;
+  }, [onOnlineOrder]);
 
   useEffect(() => {
     soundRef.current = sound;
@@ -107,7 +113,19 @@ const useOrderAlert = ({ enabled = true, onRefresh } = {}) => {
     []
   );
 
-  const { connected } = useOrderNotifications({ enabled, onOrder: handleOrder });
+  const handleOnlineOrder = useCallback((payload) => {
+    try {
+      onlineOrderRef.current?.(payload);
+    } catch (error) {
+      console.error('⚠️ Gagal menangani notifikasi pesanan online:', error.message);
+    }
+  }, []);
+
+  const { connected } = useOrderNotifications({
+    enabled,
+    onOrder: handleOrder,
+    onOnlineOrder: handleOnlineOrder,
+  });
 
   useEffect(() => () => {
     timersRef.current.forEach((timer) => clearTimeout(timer));

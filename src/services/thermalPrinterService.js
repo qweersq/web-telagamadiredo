@@ -294,6 +294,34 @@ class ThermalPrinterService {
     return this.requestPrinterDevice();
   }
 
+  /**
+   * Reconnect TANPA chooser & tanpa gesture (dipakai auto print tag).
+   * Return `null` kalau perangkat belum pernah diizinkan / tidak ditemukan,
+   * supaya pemanggil tidak memicu prompt izin di tengah alur kerja.
+   */
+  async reconnectSilently() {
+    if (this.connectedDevice?.server?.connected) {
+      return this.connectedDevice;
+    }
+
+    const savedDeviceId = this.getSavedDeviceId();
+    if (!savedDeviceId || typeof navigator?.bluetooth?.getDevices !== 'function') return null;
+
+    const config = this.getCurrentPrinter() || {};
+    const devices = await navigator.bluetooth.getDevices();
+    const device = devices.find((d) => d.id === savedDeviceId);
+    if (!device) return null;
+
+    const resolved = await this.connectToDevice(device, config);
+    this.rememberConnection(device, resolved, config);
+    return this.connectedDevice;
+  }
+
+  /** Printer siap dipakai tanpa interaksi user? */
+  isConnected() {
+    return Boolean(this.connectedDevice?.server?.connected);
+  }
+
   // Connect ke printer. Default: coba senyap pakai device yang sudah diizinkan,
   // baru buka chooser kalau gagal / belum pernah pairing.
   async connectToPrinter({ silent = true, forcePrompt = false } = {}) {

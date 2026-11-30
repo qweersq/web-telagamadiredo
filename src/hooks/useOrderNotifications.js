@@ -14,17 +14,23 @@ const MAX_RETRY_MS = 30000;
  * ditolak 401 tidak berubah jadi loop tak terkendali.
  *
  * @param {object}   options
- * @param {boolean}  options.enabled  matikan koneksi saat tidak dipakai
- * @param {Function} options.onOrder  dipanggil tiap ada pesanan baru
+ * @param {boolean}  options.enabled      matikan koneksi saat tidak dipakai
+ * @param {Function} options.onOrder      dipanggil tiap ada pesanan baru
+ * @param {Function} options.onOnlineOrder dipanggil tiap ada draft self-order baru
  */
-const useOrderNotifications = ({ enabled = true, onOrder } = {}) => {
+const useOrderNotifications = ({ enabled = true, onOrder, onOnlineOrder } = {}) => {
   const [connected, setConnected] = useState(false);
   const [lastEvent, setLastEvent] = useState(null);
   const onOrderRef = useRef(onOrder);
+  const onOnlineOrderRef = useRef(onOnlineOrder);
 
   useEffect(() => {
     onOrderRef.current = onOrder;
   }, [onOrder]);
+
+  useEffect(() => {
+    onOnlineOrderRef.current = onOnlineOrder;
+  }, [onOnlineOrder]);
 
   useEffect(() => {
     if (!enabled) return undefined;
@@ -70,6 +76,15 @@ const useOrderNotifications = ({ enabled = true, onOrder } = {}) => {
           onOrderRef.current?.(payload);
         } catch (error) {
           console.error('⚠️ Payload notifikasi pesanan tidak valid:', error.message);
+        }
+      });
+
+      source.addEventListener('online_order:created', (event) => {
+        try {
+          const payload = JSON.parse(event.data);
+          onOnlineOrderRef.current?.(payload);
+        } catch (error) {
+          console.error('⚠️ Payload notifikasi pesanan online tidak valid:', error.message);
         }
       });
 

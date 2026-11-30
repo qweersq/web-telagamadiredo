@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
-import { Info, X, HelpCircle, Clock, Loader2, CheckCircle, Package } from "lucide-react";
+import { Info, X, HelpCircle, Clock, Loader2, CheckCircle, Package, ShoppingBag } from "lucide-react";
 import instance from "../../config/api";
 import { getUserProfile, getActiveShiftId, invalidateUserProfileCache } from "../../utils/userProfileHelper";
 import Header from "../../components/Com Header/Header";
@@ -21,6 +21,7 @@ import {
 } from "../../utils/filterStorage";
 import { getPhotoUrl } from '../../utils/photoUrlHelper';
 import OperationPanelModal from '../../components/Modal/OperationPanelModal';
+import OnlineOrdersModal from '../../components/Modal/OnlineOrdersModal';
 import useOrderAlert from "../../hooks/useOrderAlert";
 import OrderSoundToggle from "../../components/Notification/OrderSoundToggle";
 import OrderAlertStack from "../../components/Notification/OrderAlertStack";
@@ -90,6 +91,10 @@ const BerandaKasir = () => {
 
   // State untuk Admin Notes
   const [pendingNotesCount, setPendingNotesCount] = useState(0);
+
+  // Pesanan online (draft QR yang belum dibayar)
+  const [showOnlineOrders, setShowOnlineOrders] = useState(false);
+  const [onlinePendingCount, setOnlinePendingCount] = useState(0);
 
   // Gallery States
   const [showGallery, setShowGallery] = useState(false);
@@ -569,6 +574,25 @@ const BerandaKasir = () => {
     }
   };
 
+  // Jumlah draft pesanan online (belum dibayar) untuk badge tombol & refresh dashboard.
+  const fetchOnlinePendingCount = async () => {
+    try {
+      const response = await instance.get('/online-orders');
+      if (response.data?.success) {
+        setOnlinePendingCount(Array.isArray(response.data.data) ? response.data.data.length : 0);
+      }
+    } catch (error) {
+      console.error('❌ BerandaKasir - Error fetching online pending count:', error);
+      setOnlinePendingCount(0);
+    }
+  };
+
+  useEffect(() => {
+    fetchOnlinePendingCount();
+    const interval = setInterval(fetchOnlinePendingCount, 60000);
+    return () => clearInterval(interval);
+  }, []);
+
   // Function to handle filter button click and open order modal
   const handleFilterClick = async (filter) => {
     setSelectedFilter(filter);
@@ -597,6 +621,12 @@ const BerandaKasir = () => {
       fetchAntrianCounts(dateRange);
       fetchAdminCountsOnly(dateRange);
       fetchPendingNotesCount();
+      fetchOnlinePendingCount();
+    },
+    // Draft self-order baru → badge "Pesanan Online" langsung ikut naik.
+    onOnlineOrder: () => {
+      setOnlinePendingCount((prev) => prev + 1);
+      fetchOnlinePendingCount();
     },
   });
 
@@ -947,6 +977,23 @@ const BerandaKasir = () => {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                     </svg>
                     <span>Tambah Pesanan</span>
+                  </div>
+                </AnimatedButton>
+
+                {/* Pesanan Online Button — draft QRIS / bayar di kasir yang belum lunas */}
+                <AnimatedButton
+                  variant={"default"}
+                  onClick={() => setShowOnlineOrders(true)}
+                  className="relative w-full h-[45px] flex items-center justify-center rounded-xl font-montserrat font-semibold transition-all border-2 border-senja-200 text-telaga-900 hover:border-senja-300 hover:bg-senja-50/40 shadow-sm hover:shadow-md transform hover:scale-[1.02]"
+                >
+                  <div className="flex items-center gap-2">
+                    <ShoppingBag className="w-5 h-5 text-senja-600" />
+                    <span>Pesanan Online</span>
+                    {onlinePendingCount > 0 && (
+                      <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-senja-500 px-1.5 text-[11px] font-bold text-white">
+                        {onlinePendingCount}
+                      </span>
+                    )}
                   </div>
                 </AnimatedButton>
 
@@ -1844,6 +1891,17 @@ Buka shift sekarang?"
           </div>
         </div>
       )}
+
+      {/* Pesanan Online (draft QR belum dibayar) */}
+      <OnlineOrdersModal
+        isOpen={showOnlineOrders}
+        onClose={() => setShowOnlineOrders(false)}
+        onChanged={() => {
+          fetchOnlinePendingCount();
+          fetchAntrianCounts(dateRange);
+          fetchAdminCountsOnly(dateRange);
+        }}
+      />
 
       {/* Item Done Template Modal — di-render paling akhir agar di atas semua modal */}
       <ItemDoneTemplateModal

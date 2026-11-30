@@ -260,6 +260,13 @@ const BerandaOwner = () => {
           color: 'bg-senja-500'
         },
         {
+          title: 'Pesanan Online',
+          description: 'Pilih outlet penerima pesanan online',
+          icon: '📱',
+          path: '/pesanan-online',
+          color: 'bg-telaga-600'
+        },
+        {
           title: 'Karyawan',
           description: 'Kelola informasi karyawan',
           icon: '👤',

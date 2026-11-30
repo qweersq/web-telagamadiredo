@@ -6,7 +6,9 @@ import instance from "../../config/api";
 import { thermalPrinterService } from "../../services/thermalPrinterService";
 import { getBranchId, getUserProfile } from "../../utils/userProfileHelper";
 import useOrderAlert from "../../hooks/useOrderAlert";
+import useAutoPrintTag from "../../hooks/useAutoPrintTag";
 import OrderSoundToggle from "../../components/Notification/OrderSoundToggle";
+import AutoPrintTagToggle from "../../components/Notification/AutoPrintTagToggle";
 import OrderAlertStack from "../../components/Notification/OrderAlertStack";
 
 /**
@@ -125,10 +127,25 @@ const BerandaDapur = () => {
     };
   }, [branchId, fetchTickets]);
 
+  // Auto print tiket dapur: begitu bel pesanan berbunyi, tag langsung dicetak
+  // tanpa klik tombol Printer. Printer dipairing sekali, lalu koneksinya
+  // dijaga supaya halaman tidak perlu di-reload.
+  const autoPrint = useAutoPrintTag({ branchId });
+  const queueAutoPrint = autoPrint.queueOrder;
+
+  const handleIncomingOrder = useCallback(
+    (payload) => {
+      fetchTickets();
+      // SSE mengirim orderId; kalau tidak ada (mis. toast manual) lewati.
+      if (payload?.orderId) queueAutoPrint(payload.orderId);
+    },
+    [fetchTickets, queueAutoPrint],
+  );
+
   // Notifikasi realtime: bel + kartu pesanan masuk, lalu langsung segarkan daftar.
   const { connected, toasts, dismissToast } = useOrderAlert({
     enabled: Boolean(branchId),
-    onRefresh: () => fetchTickets(),
+    onRefresh: handleIncomingOrder,
   });
 
   // Flatten: satu baris = satu item (qty bisa > 1 dari detail yang digabung)
@@ -337,6 +354,19 @@ const BerandaDapur = () => {
 
                 <div className="flex items-center gap-1.5 shrink-0">
                   <OrderSoundToggle />
+                  <AutoPrintTagToggle
+                    enabled={autoPrint.enabled}
+                    ready={autoPrint.ready}
+                    connecting={autoPrint.connecting}
+                    busy={autoPrint.busy}
+                    pending={autoPrint.pending}
+                    onToggle={() => autoPrint.setEnabled(!autoPrint.enabled)}
+                    onConnect={async () => {
+                      const ok = await autoPrint.connect();
+                      if (!ok) return;
+                      autoPrint.setEnabled(true);
+                    }}
+                  />
                   <button
                     onClick={() => setShowAllDates((prev) => !prev)}
                     className={`px-2.5 py-1.5 rounded-xl text-[10px] font-bold transition-colors ${showAllDates ? "bg-telaga-700 text-white" : "bg-telaga-50 text-telaga-700 hover:bg-telaga-100"}`}
@@ -363,6 +393,53 @@ const BerandaDapur = () => {
                   </div>
                 ))}
               </div>
+
+              {autoPrint.enabled && (
+                <div
+                  className={`mt-3 rounded-xl border px-3 py-2 text-[11px] ${
+                    autoPrint.ready
+                      ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                      : "bg-amber-50 border-amber-200 text-amber-800"
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="leading-snug">
+                      {autoPrint.ready ? (
+                        <>
+                          Auto print tag siap. Printer tersambung, tiket dicetak otomatis setiap ada
+                          pesanan masuk.
+                          {autoPrint.lastPrintAt
+                            ? ` Terakhir cetak ${dayjs(autoPrint.lastPrintAt).format("HH:mm:ss")}.`
+                            : ""}
+                          {autoPrint.lastError ? ` (${autoPrint.lastError})` : ""}
+                        </>
+                      ) : (
+                        <>
+                          Printer belum tersambung. Nyalakan printer dan pastikan izin Bluetooth
+                          browser masih aktif, lalu hubungkan ulang. Jangan reload halaman ini.
+                          {autoPrint.lastError ? ` (${autoPrint.lastError})` : ""}
+                        </>
+                      )}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={autoPrint.connect}
+                      disabled={autoPrint.connecting}
+                      className={`shrink-0 rounded-lg px-2 py-1 text-[10px] font-bold transition-colors disabled:opacity-50 ${
+                        autoPrint.ready
+                          ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                          : "bg-amber-600 text-white hover:bg-amber-700"
+                      }`}
+                    >
+                      {autoPrint.connecting
+                        ? "Menyambungkan..."
+                        : autoPrint.ready
+                          ? "Ganti printer"
+                          : "Hubungkan printer"}
+                    </button>
+                  </div>
+                </div>
+              )}
             </section>
 
             {/* Tab status */}
