@@ -180,6 +180,7 @@ const OnlineOrdersModal = ({ isOpen, onClose, onChanged }) => {
                       {draft.serve_mode === 'takeaway' ? 'Diambil' : 'Diantar'}
                       {draft.landmark ? ` · ${draft.landmark}` : ''}
                       {draft.table_number ? ` · Meja ${draft.table_number}` : ''}
+                      {draft.packaging === 'dibungkus' ? ' · Dibungkus' : ' · Makan di tempat'}
                     </div>
                   </div>
                   <div className="text-right shrink-0">

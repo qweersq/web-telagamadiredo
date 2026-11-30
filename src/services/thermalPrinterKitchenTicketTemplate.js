@@ -143,7 +143,7 @@ export function generateKitchenTicket(ticket, index, total) {
   const itemLines = ticket.items
     .map((row) => {
       const lines = [`${row.qty}x ${formatKitchenText(row.treatment_name)}`];
-      lines.push(`   Penyajian : ${row.packaging || row.serve_mode}`);
+      lines.push(`   Penyajian : ${row.serve_mode}`);
       if (row.options.length) {
         row.options.forEach((option) => lines.push(`   - ${formatKitchenText(option)}`));
       }
