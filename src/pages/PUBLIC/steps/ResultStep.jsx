@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { formatCurrency } from "../../../utils/labelFormatter";
 import { CASHIER_INFO, CASHIER_TIMEOUT_MINUTES, ORDER_NOT_ARRIVED, ORDER_PROGRESS, PICKUP_INFO } from "../publicOrderConfig";
 import { getItemServeLabel, getServeLabel, getServeNote } from "../publicOrderUtils";
@@ -135,6 +136,17 @@ const ResultStep = ({ order, status, countdown, progressIndex = 0, onRestart, on
   const isPaid = status === "paid";
   const isExpired = status === "expired";
   const isFailed = status === "failed";
+  // Pesanan yang masih berjalan tidak boleh ditinggalkan tanpa konfirmasi
+  const needsConfirm = status === "waiting_cashier";
+  const [confirming, setConfirming] = useState(false);
+
+  const handleRestart = () => {
+    if (needsConfirm && !confirming) {
+      setConfirming(true);
+      return;
+    }
+    onRestart();
+  };
 
   return (
     <div className="mx-auto max-w-md pb-6">
@@ -297,13 +309,41 @@ const ResultStep = ({ order, status, countdown, progressIndex = 0, onRestart, on
           </button>
         )}
 
-        <button
-          type="button"
-          onClick={onRestart}
-          className="mt-3 w-full rounded-full border border-boemi-sage bg-white px-4 py-3 text-sm font-bold text-boemi-forest font-montserrat transition-all hover:bg-boemi-cream/60 active:scale-[0.98]"
-        >
-          {isExpired || isFailed ? "Pesan ulang" : "Pesan lagi"}
-        </button>
+        {confirming && needsConfirm ? (
+          <div className="mt-3 rounded-2xl border border-boemi-sage bg-boemi-cream/70 p-3">
+            <p className="text-[11px] font-bold text-boemi-forest font-montserrat">
+              Pesananmu masih berjalan
+            </p>
+            <p className="mt-1 text-[10px] leading-relaxed text-boemi-earth/70 font-montserrat">
+              Kode <span className="font-bold text-boemi-forest">{order.order_code}</span> akan hilang
+              dari halaman ini. Pesanan tetap diproses kasir.
+            </p>
+            <div className="mt-2.5 flex gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirming(false)}
+                className="flex-1 rounded-full border border-boemi-sage bg-white px-3 py-2.5 text-xs font-bold text-boemi-forest font-montserrat transition-all hover:bg-white/70 active:scale-[0.98]"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={onRestart}
+                className="flex-1 rounded-full bg-boemi-forest px-3 py-2.5 text-xs font-bold text-boemi-cream font-montserrat shadow-lg shadow-boemi-forest/25 transition-all hover:bg-boemi-earth active:scale-[0.98]"
+              >
+                Ya, pesan lagi
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={handleRestart}
+            className="mt-3 w-full rounded-full border border-boemi-sage bg-white px-4 py-3 text-sm font-bold text-boemi-forest font-montserrat transition-all hover:bg-boemi-cream/60 active:scale-[0.98]"
+          >
+            {isExpired || isFailed ? "Pesan ulang" : "Pesan lagi"}
+          </button>
+        )}
       </div>
     </div>
   );
