@@ -60,7 +60,7 @@ export const ORDER_NOT_ARRIVED = {
 /**
  * Cara pesanan diterima: diantar ke patokan atau diambil di cafe.
  * `id` memakai nilai yang sudah dipakai backend: 'dine-in' | 'takeaway'.
- * Untuk pilihan dibungkus / tidak, lihat PACKAGING_MODES.
+ * Untuk penyajian per produk (dibungkus / tidak), lihat ITEM_SERVE_MODES.
  */
 export const SERVE_MODES = [
   {
@@ -78,23 +78,16 @@ export const SERVE_MODES = [
 ];
 
 /**
- * Pilihan penyajian: dibungkus atau dimakan di tempat.
- * Beda dengan SERVE_MODES yang mengatur cara pesanan diterima.
+ * Penyajian PER PRODUK (disimpan di `order_details.serve_mode`).
+ * Beda dengan SERVE_MODES yang mengatur cara pesanan diterima (antar/ambil).
  */
-export const PACKAGING_MODES = [
-  {
-    id: "makan-di-tempat",
-    emoji: "🍽️",
-    label: "Makan di tempat",
-    description: "Disajikan tanpa bungkus, siap disantap di Telaga.",
-  },
-  {
-    id: "dibungkus",
-    emoji: "🛍️",
-    label: "Dibungkus",
-    description: "Dikemas rapi supaya mudah dibawa jalan-jalan.",
-  },
+export const ITEM_SERVE_MODES = [
+  { id: "dine-in", emoji: "🍽️", label: "Makan di tempat" },
+  { id: "takeaway", emoji: "🛍️", label: "Bawa pulang" },
 ];
+
+/** Penyajian default tiap produk sebelum customer memilih. */
+export const DEFAULT_ITEM_SERVE_MODE = "dine-in";
 
 /** Patokan antar — hanya muncul kalau penyajian = diantar. */
 export const LANDMARK_OPTIONS = [

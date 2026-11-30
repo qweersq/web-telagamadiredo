@@ -98,6 +98,7 @@ export const adaptOrderResponse = (data) => {
     price: Number(item.price) || 0,
     qty: Number(item.quantity) || 0,
     note: item.note || "",
+    serve_mode: item.serve_mode || null,
     subtotal:
       Number(item.total) || (Number(item.price) || 0) * (Number(item.quantity) || 0),
   }));
@@ -120,7 +121,6 @@ export const adaptOrderResponse = (data) => {
     customer_note: data?.customer_note,
     serve_mode: data?.serve_mode,
     landmark: data?.landmark,
-    packaging: data?.packaging,
     qris: data?.qris || null,
     expires_at: data?.expires_at || null,
     paid_at: data?.paid_at || null,
@@ -173,9 +173,9 @@ export const getServeLabel = ({ serve_mode, landmark }) =>
     ? `Ambil di ${PICKUP_INFO.title}`
     : `Diantar · ${landmark}`;
 
-/** Label bungkus / tidak untuk ringkasan & hasil. */
-export const getPackagingLabel = ({ packaging }) =>
-  packaging === "dibungkus" ? "Dibungkus" : "Makan di tempat";
+/** Label penyajian per produk (order_details.serve_mode). */
+export const getItemServeLabel = (serveMode) =>
+  serveMode === "takeaway" ? "Bawa pulang" : "Makan di tempat";
 
 /** Ringkasan singkat cara pesanan disajikan, dipakai di hero halaman hasil. */
 export const getServeNote = ({ serve_mode, landmark }) =>
@@ -293,10 +293,11 @@ export const buildOrderPayload = ({ token, cart, method, customer }) => ({
     treatment_id: row.menu.treatment_id || row.menu.id,
     quantity: row.qty,
     note: String(row.note || "").trim() || undefined,
+    // penyajian per produk → order_details.serve_mode
+    serve_mode: row.serve_mode === "takeaway" ? "takeaway" : "dine-in",
   })),
   serve_mode: customer.serve_mode === "takeaway" ? "takeaway" : "dine-in",
   landmark: customer.serve_mode === "takeaway" ? undefined : customer.landmark || undefined,
-  packaging: customer.packaging === "dibungkus" ? "dibungkus" : "makan-di-tempat",
   note: String(customer.note || "").trim() || undefined,
   method: method === "cashier" ? "CASHIER" : "QRIS",
 });

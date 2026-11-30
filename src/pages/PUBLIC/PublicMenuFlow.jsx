@@ -10,6 +10,7 @@ import QrisStep from "./steps/QrisStep";
 import ResultStep from "./steps/ResultStep";
 import {
   CASHIER_TIMEOUT_MINUTES,
+  DEFAULT_ITEM_SERVE_MODE,
   QRIS_TIMEOUT_MINUTES,
   STATUS_POLL_INTERVAL,
 } from "./publicOrderConfig";
@@ -79,7 +80,6 @@ const EMPTY_CUSTOMER = {
   note: "",
   serve_mode: "",
   landmark: "",
-  packaging: "makan-di-tempat",
 };
 
 const PublicMenuFlow = () => {
@@ -244,22 +244,28 @@ const PublicMenuFlow = () => {
   }, [resultStatus]);
 
   // Catatan per item: `+` membuka sheet dulu, baru masuk keranjang.
-  const applyAddItem = (item, note = "") => {
+  // Penyajian per baris keranjang: 'dine-in' (makan di tempat) | 'takeaway' (dibungkus)
+  const applyAddItem = (item, note = "", serveMode = DEFAULT_ITEM_SERVE_MODE) => {
     const cleanNote = String(note || "").trim();
+    const cleanServe = serveMode === "takeaway" ? "takeaway" : "dine-in";
     setCart((prev) => {
       const found = prev.find(
-        (row) => row.menu.id === item.id && (row.note || "") === cleanNote
+        (row) =>
+          row.menu.id === item.id &&
+          (row.note || "") === cleanNote &&
+          (row.serve_mode || DEFAULT_ITEM_SERVE_MODE) === cleanServe
       );
       if (found) {
         return prev.map((row) =>
           row === found ? { ...row, qty: row.qty + 1 } : row
         );
       }
-      return [...prev, { menu: item, qty: 1, note: cleanNote }];
+      return [...prev, { menu: item, qty: 1, note: cleanNote, serve_mode: cleanServe }];
     });
   };
 
-  const addItem = (item) => setNoteSheet({ item, note: "", mode: "add" });
+  const addItem = (item) =>
+    setNoteSheet({ item, note: "", serve_mode: DEFAULT_ITEM_SERVE_MODE, mode: "add" });
 
   const removeItem = (item) => {
     setCart((prev) => {
@@ -276,7 +282,13 @@ const PublicMenuFlow = () => {
   };
 
   const editItemNote = (row) =>
-    setNoteSheet({ item: row.menu, note: row.note || "", mode: "edit", row });
+    setNoteSheet({
+      item: row.menu,
+      note: row.note || "",
+      serve_mode: row.serve_mode || DEFAULT_ITEM_SERVE_MODE,
+      mode: "edit",
+      row,
+    });
 
   const incrementRow = (row) =>
     setCart((prev) => prev.map((entry) => (entry === row ? { ...entry, qty: entry.qty + 1 } : entry)));
@@ -288,34 +300,38 @@ const PublicMenuFlow = () => {
         .filter((entry) => entry.qty > 0)
     );
 
-  const updateRowNote = (row, note) => {
+  const updateRowNote = (row, note, serveMode) => {
     const cleanNote = String(note || "").trim();
+    const cleanServe = serveMode === "takeaway" ? "takeaway" : "dine-in";
     setCart((prev) => {
-      if (!cleanNote) {
-        return prev.map((entry) => (entry === row ? { ...entry, note: "" } : entry));
-      }
-      // gabung ke baris yang catatannya sama supaya tidak dobel
+      // gabung ke baris yang catatan & penyajiannya sama supaya tidak dobel
       const twin = prev.find(
-        (entry) => entry !== row && entry.menu.id === row.menu.id && entry.note === cleanNote
+        (entry) =>
+          entry !== row &&
+          entry.menu.id === row.menu.id &&
+          (entry.note || "") === cleanNote &&
+          (entry.serve_mode || DEFAULT_ITEM_SERVE_MODE) === cleanServe
       );
       if (twin) {
         return prev
           .filter((entry) => entry !== row)
           .map((entry) => (entry === twin ? { ...entry, qty: entry.qty + row.qty } : entry));
       }
-      return prev.map((entry) => (entry === row ? { ...entry, note: cleanNote } : entry));
+      return prev.map((entry) =>
+        entry === row ? { ...entry, note: cleanNote, serve_mode: cleanServe } : entry
+      );
     });
   };
 
-  const submitNoteSheet = (note) => {
+  const submitNoteSheet = (note, serveMode) => {
     if (!noteSheet) return;
     const { item, mode, row } = noteSheet;
     setNoteSheet(null);
     if (mode === "edit") {
-      updateRowNote(row, note);
+      updateRowNote(row, note, serveMode);
       return;
     }
-    applyAddItem(item, note);
+    applyAddItem(item, note, serveMode);
   };
 
   // Bundle masuk keranjang sebagai SATU baris paket (harga paket, bukan harga normal)
@@ -492,19 +508,31 @@ const PublicMenuFlow = () => {
               />
             ))}
           </div>
-          <div className="mt-1.5 flex items-center justify-between">
-            <p className="text-[10px] uppercase tracking-wide text-telaga-900/40 font-montserrat">
-              {STEP_LABEL[step]}
-            </p>
+          <div className="mt-2 flex items-center gap-2">
             {BACK_TARGET[step] && (
               <button
                 type="button"
                 onClick={() => setStep(BACK_TARGET[step])}
-                className="text-[10px] font-semibold text-telaga-700 font-montserrat hover:text-telaga-800"
+                aria-label="Kembali ke langkah sebelumnya"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-telaga-200 bg-white text-telaga-700 transition-all active:scale-95 hover:border-telaga-400 hover:bg-telaga-50"
               >
-                ← Kembali
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-4 w-4"
+                >
+                  <path d="M19 12H5" />
+                  <path d="M12 19l-7-7 7-7" />
+                </svg>
               </button>
             )}
+            <p className="text-[10px] uppercase tracking-wide text-telaga-900/40 font-montserrat">
+              {STEP_LABEL[step]}
+            </p>
           </div>
         </div>
       )}
@@ -620,6 +648,7 @@ const PublicMenuFlow = () => {
       <ItemNoteSheet
         item={noteSheet?.item}
         note={noteSheet?.note || ""}
+        serveMode={noteSheet?.serve_mode || DEFAULT_ITEM_SERVE_MODE}
         mode={noteSheet?.mode || "add"}
         onClose={() => setNoteSheet(null)}
         onSubmit={submitNoteSheet}

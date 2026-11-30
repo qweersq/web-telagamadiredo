@@ -294,11 +294,6 @@ const MenuStep = ({ menu, categories, bundles = [], cart, onAdd, onRemove, onAdd
                       <span className="text-xs font-bold text-telaga-800 font-montserrat">
                         {formatCurrency(item.price)}
                       </span>
-                      {item.is_available && (
-                        <span className="text-[10px] text-telaga-900/35 font-montserrat">
-                          ±{item.estimate_minutes} menit
-                        </span>
-                      )}
                     </div>
                     {notesById[item.id]?.length > 0 && (
                       <div className="mt-1 flex flex-wrap gap-1">

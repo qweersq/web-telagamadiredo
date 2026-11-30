@@ -1,17 +1,26 @@
 import { useEffect, useRef, useState } from "react";
-import { ITEM_NOTE } from "../publicOrderConfig";
+import { DEFAULT_ITEM_SERVE_MODE, ITEM_NOTE, ITEM_SERVE_MODES } from "../publicOrderConfig";
 
 /**
  * Bottom sheet catatan per item. Muncul setiap kali customer menekan `+`
  * supaya dapur tahu permintaan khusus (pedas level, tanpa es, dll).
  */
-const ItemNoteSheet = ({ item, note = "", mode = "add", onClose, onSubmit }) => {
+const ItemNoteSheet = ({
+  item,
+  note = "",
+  serveMode = DEFAULT_ITEM_SERVE_MODE,
+  mode = "add",
+  onClose,
+  onSubmit,
+}) => {
   const [value, setValue] = useState(note);
+  const [serve, setServe] = useState(serveMode || DEFAULT_ITEM_SERVE_MODE);
   const inputRef = useRef(null);
 
   useEffect(() => {
     setValue(note || "");
-  }, [note, item?.id]);
+    setServe(serveMode || DEFAULT_ITEM_SERVE_MODE);
+  }, [note, serveMode, item?.id]);
 
   useEffect(() => {
     const timer = setTimeout(() => inputRef.current?.focus(), 220);
@@ -22,7 +31,7 @@ const ItemNoteSheet = ({ item, note = "", mode = "add", onClose, onSubmit }) => 
 
   const clean = value.trim().slice(0, ITEM_NOTE.maxLength);
 
-  const submit = () => onSubmit?.(clean);
+  const submit = () => onSubmit?.(clean, serve);
 
   return (
     <div
@@ -54,29 +63,67 @@ const ItemNoteSheet = ({ item, note = "", mode = "add", onClose, onSubmit }) => 
           </button>
         </div>
 
+        <div className="mt-3">
+          <p className="text-[10px] font-semibold uppercase tracking-wide text-telaga-900/40 font-montserrat">
+            Penyajian
+          </p>
+          <div className="mt-1.5 grid grid-cols-2 gap-2">
+            {ITEM_SERVE_MODES.map((option) => {
+              const active = serve === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => setServe(option.id)}
+                  className={`flex items-center justify-center gap-1.5 rounded-xl border px-2 py-2 transition-all active:scale-95 ${
+                    active
+                      ? "border-telaga-500 bg-telaga-50"
+                      : "border-telaga-100 bg-white"
+                  }`}
+                >
+                  <span className="text-sm leading-none">{option.emoji}</span>
+                  <span
+                    className={`text-[11px] font-bold font-montserrat ${
+                      active ? "text-telaga-800" : "text-telaga-900/60"
+                    }`}
+                  >
+                    {option.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {item.description && (
-          <div className="mt-3 rounded-xl bg-telaga-50/70 px-3 py-2">
-            <p className="text-[10px] uppercase tracking-wide text-telaga-900/40 font-montserrat">
+          <div className="mt-3 rounded-2xl border border-senja-100 bg-gradient-to-br from-senja-50 to-telaga-50/60 p-3 shadow-sm">
+            <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-senja-700 font-montserrat">
+              <span className="text-xs leading-none">📋</span>
               Deskripsi produk
             </p>
-            <p className="mt-0.5 text-[11px] leading-relaxed text-telaga-900/70 font-montserrat">
+            <p className="mt-1 border-l-2 border-senja-300 pl-2 text-xs font-medium leading-relaxed text-telaga-900/80 font-montserrat">
               {item.description}
             </p>
           </div>
         )}
 
-        <div className="relative mt-3">
-          <textarea
-            ref={inputRef}
-            value={value}
-            onChange={(event) => setValue(event.target.value.slice(0, ITEM_NOTE.maxLength))}
-            placeholder={ITEM_NOTE.hint}
-            rows={4}
-            className="w-full resize-none rounded-xl border border-telaga-100 bg-white px-3 py-2.5 pb-6 text-sm leading-relaxed text-telaga-900 outline-none transition-colors placeholder:text-telaga-900/30 focus:border-telaga-400 font-montserrat"
-          />
-          <span className="pointer-events-none absolute bottom-2 right-3 text-[10px] text-telaga-900/30 font-montserrat">
-            {value.length}/{ITEM_NOTE.maxLength}
-          </span>
+        <div className="mt-3">
+          <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-telaga-900/40 font-montserrat">
+            Catatan
+          </p>
+          <div className="relative">
+            <textarea
+              ref={inputRef}
+              value={value}
+              onChange={(event) => setValue(event.target.value.slice(0, ITEM_NOTE.maxLength))}
+              placeholder={ITEM_NOTE.hint}
+              rows={4}
+              className="w-full resize-none rounded-xl border border-telaga-100 bg-white px-3 py-2.5 pb-6 text-sm leading-relaxed text-telaga-900 outline-none transition-colors placeholder:text-telaga-900/30 focus:border-telaga-400 font-montserrat"
+            />
+            <span className="pointer-events-none absolute bottom-2 right-3 text-[10px] text-telaga-900/30 font-montserrat">
+              {value.length}/{ITEM_NOTE.maxLength}
+            </span>
+          </div>
         </div>
 
         <div className="mt-3 flex gap-2">

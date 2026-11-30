@@ -1,6 +1,6 @@
 import { formatCurrency } from "../../../utils/labelFormatter";
 import { CASHIER_INFO, CASHIER_TIMEOUT_MINUTES, ORDER_NOT_ARRIVED, ORDER_PROGRESS, PICKUP_INFO } from "../publicOrderConfig";
-import { getPackagingLabel, getServeLabel, getServeNote } from "../publicOrderUtils";
+import { getItemServeLabel, getServeLabel, getServeNote } from "../publicOrderUtils";
 
 const StatusHero = ({ tone, emoji, title, subtitle }) => {
   const toneClass = {
@@ -156,12 +156,6 @@ const ResultStep = ({ order, status, countdown, progressIndex = 0, onRestart, on
               </span>
             </div>
             <div className="mt-0.5 flex items-center justify-between gap-2 text-[11px] font-montserrat">
-              <span className="shrink-0 text-telaga-900/50">Penyajian</span>
-              <span className="truncate text-right font-semibold text-telaga-900/80">
-                {getPackagingLabel(order)}
-              </span>
-            </div>
-            <div className="mt-0.5 flex items-center justify-between gap-2 text-[11px] font-montserrat">
               <span className="shrink-0 text-telaga-900/50">Antar / ambil</span>
               <span className="truncate text-right font-semibold text-telaga-900/80">
                 {getServeLabel(order)}
@@ -178,6 +172,10 @@ const ResultStep = ({ order, status, countdown, progressIndex = 0, onRestart, on
                 <span className="min-w-0 text-telaga-900/60">
                   <span className="block truncate">
                     {item.qty}× {item.name}
+                    <span className="text-[10px] text-telaga-900/35">
+                      {" · "}
+                      {getItemServeLabel(item.serve_mode)}
+                    </span>
                   </span>
                   {item.note && (
                     <span className="block truncate text-[10px] text-senja-600">

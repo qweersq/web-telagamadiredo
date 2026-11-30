@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { formatCurrency } from "../../../utils/labelFormatter";
-import { LANDMARK_OPTIONS, PACKAGING_MODES, PICKUP_INFO, SERVE_MODES } from "../publicOrderConfig";
+import { LANDMARK_OPTIONS, PICKUP_INFO, SERVE_MODES } from "../publicOrderConfig";
 import { getPhoneState } from "../publicOrderUtils";
 
 const SummaryRow = ({ label, value, strong, muted }) => (
@@ -95,6 +95,9 @@ const ReviewStep = ({ cart, summary, customer, onCustomerChange, onAdd, onRemove
                       .join(" · ")}
                   </p>
                 )}
+                <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-telaga-50 px-1.5 py-0.5 text-[10px] font-semibold text-telaga-700 font-montserrat">
+                  {row.serve_mode === "takeaway" ? "🛍️ Bawa pulang" : "🍽️ Makan di tempat"}
+                </span>
                 {!row.menu.is_bundle && (
                   <button
                     type="button"
@@ -326,24 +329,6 @@ const ReviewStep = ({ cart, summary, customer, onCustomerChange, onAdd, onRemove
               Pilih salah satu dulu ya.
             </p>
           )}
-        </div>
-      </div>
-
-      <div>
-        <h2 className="text-sm font-bold text-telaga-950 font-montserrat">
-          Penyajiannya dibungkus?
-        </h2>
-        <div className="mt-2 space-y-2 rounded-2xl border border-telaga-100 bg-white p-3">
-          {PACKAGING_MODES.map((mode) => (
-            <ServeCard
-              key={mode.id}
-              active={customer.packaging === mode.id}
-              emoji={mode.emoji}
-              title={mode.label}
-              subtitle={mode.description}
-              onClick={() => onCustomerChange({ packaging: mode.id })}
-            />
-          ))}
         </div>
       </div>
 

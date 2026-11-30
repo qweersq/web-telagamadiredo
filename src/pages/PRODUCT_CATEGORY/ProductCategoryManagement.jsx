@@ -7,6 +7,7 @@ const emptyForm = {
   name: '',
   description: '',
   order_mode: '',
+  sort_order: '',
 };
 
 const ORDER_MODE_OPTIONS = [
@@ -69,6 +70,7 @@ const ProductCategoryManagement = () => {
       name: category.name || '',
       description: category.description || '',
       order_mode: category.order_mode || '',
+      sort_order: String(category.sort_order ?? ''),
     });
     setFormError('');
     setIsSubmitting(false);
@@ -91,6 +93,8 @@ const ProductCategoryManagement = () => {
     name: formData.name.trim(),
     description: formData.description.trim() || null,
     order_mode: formData.order_mode || null,
+    // Urutan tab kategori di katalog/self order (kecil tampil duluan)
+    sort_order: Math.max(0, Number(formData.sort_order) || 0),
   });
 
   const handleSubmit = async () => {
@@ -293,6 +297,9 @@ const ProductCategoryManagement = () => {
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
+                          <span className="shrink-0 rounded-md bg-telaga-50 px-1.5 py-0.5 text-[10px] font-bold text-telaga-700">
+                            #{Number(category.sort_order) || 0}
+                          </span>
                           <h3 className="text-sm font-bold text-telaga-950 truncate">{category.name}</h3>
                           <span
                             className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
@@ -428,6 +435,24 @@ const ProductCategoryManagement = () => {
                 </div>
                 <p className="mt-1.5 text-[11px] text-telaga-900/45">
                   Kategori hanya muncul di outlet sesuai pilihan. &quot;Semua outlet&quot; tampil di loket &amp; cafe.
+                </p>
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wide text-telaga-700">
+                  Urutan Tab <span className="font-medium normal-case tracking-normal text-telaga-900/40">(opsional)</span>
+                </label>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  value={formData.sort_order}
+                  onChange={(e) => handleFieldChange('sort_order', e.target.value)}
+                  placeholder="1"
+                  className="w-full rounded-xl border border-telaga-100 bg-telaga-50/40 px-3 py-2.5 text-sm text-telaga-900 placeholder:text-telaga-900/35 focus:outline-none focus:border-telaga-400 focus:bg-white focus:ring-2 focus:ring-telaga-400/25"
+                />
+                <p className="mt-1.5 text-[11px] text-telaga-900/45">
+                  Angka kecil tampil lebih dulu. Contoh: 1 = Makanan Berat, 2 = Minuman, 3 = Camilan.
                 </p>
               </div>
 
