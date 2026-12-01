@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import logoHasilBoemi from '../assets/images/hasil-boemi-logo.png';
 import {
   FaWhatsapp,
   FaMapMarkerAlt,
@@ -43,6 +44,7 @@ const NAV_LINKS = [
   { id: 'pool-resto', label: 'Pool & Resto' },
   { id: 'wahana', label: 'Wahana' },
   { id: 'tiket', label: 'Tiket' },
+  { id: 'pesan-online', label: 'Pesan Online' },
   { id: 'lokasi', label: 'Lokasi' },
   { id: 'faq', label: 'FAQ' },
 ];
@@ -247,6 +249,59 @@ const HeroScene = () => (
   </svg>
 );
 
+/** QR dekoratif (bukan kode asli) untuk ilustrasi pesan mandiri. */
+const QrMock = () => {
+  const modules = [];
+  const isFinder = (x, y) =>
+    (x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13);
+
+  let seed = 20251201;
+  for (let y = 0; y < 21; y += 1) {
+    for (let x = 0; x < 21; x += 1) {
+      if (isFinder(x, y)) continue;
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      if (seed / 2147483648 > 0.48) modules.push([x, y]);
+    }
+  }
+
+  const finder = (x, y) => (
+    <g key={`${x}-${y}`}>
+      <rect x={x} y={y} width={7} height={7} rx={1.6} fill="none" stroke="#31432a" strokeWidth={1.1} />
+      <rect x={x + 2} y={y + 2} width={3} height={3} rx={0.8} fill="#31432a" />
+    </g>
+  );
+
+  return (
+    <svg viewBox="0 0 21 21" className="h-full w-full" aria-hidden>
+      <rect width={21} height={21} fill="#fff" />
+      {modules.map(([x, y]) => (
+        <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} fill="#31432a" />
+      ))}
+      {finder(0, 0)}
+      {finder(14, 0)}
+      {finder(0, 14)}
+    </svg>
+  );
+};
+
+const ORDER_STEPS = [
+  {
+    emoji: '📱',
+    title: 'Buka dari HP, tanpa unduh aplikasi',
+    desc: 'Scan kode QR di meja atau buka halaman pesanan Cafe Hasil Boemi langsung di browser.',
+  },
+  {
+    emoji: '🍽️',
+    title: 'Pilih menu dan cara penyajian',
+    desc: 'Tambahkan catatan seperti level pedas atau tanpa es, lalu tentukan makan di tempat atau bawa pulang.',
+  },
+  {
+    emoji: '💳',
+    title: 'Bayar QRIS atau di kasir',
+    desc: 'Pilih diantar ke lokasi favoritmu di kawasan atau diambil sendiri di cafe, lalu bayar sesuai caramu.',
+  },
+];
+
 const SectionHeading = ({ eyebrow, title, description, align = 'center' }) => (
   <div
     className={`max-w-2xl ${
@@ -318,13 +373,17 @@ const LandingPage = () => {
             </span>
           </button>
 
-          <nav className="hidden items-center gap-1 lg:flex">
+          <nav className="hidden items-center gap-0.5 xl:flex">
             {NAV_LINKS.map((link) => (
               <button
                 key={link.id}
                 type="button"
                 onClick={() => goToSection(link.id)}
-                className="rounded-full px-3 py-2 text-sm font-medium text-telaga-900/80 transition hover:bg-telaga-100 hover:text-telaga-900"
+                className={`whitespace-nowrap rounded-full px-3 py-2 text-sm transition ${
+                  link.id === 'pesan-online'
+                    ? 'font-semibold text-boemi-cream bg-boemi-forest hover:bg-boemi-earth'
+                    : 'font-medium text-telaga-900/80 hover:bg-telaga-100 hover:text-telaga-900'
+                }`}
               >
                 {link.label}
               </button>
@@ -353,7 +412,7 @@ const LandingPage = () => {
           <button
             type="button"
             onClick={() => setMenuOpen((open) => !open)}
-            className="grid h-10 w-10 place-items-center rounded-full border border-telaga-200 text-telaga-800 lg:hidden"
+            className="grid h-10 w-10 place-items-center rounded-full border border-telaga-200 text-telaga-800 xl:hidden"
             aria-label="Buka menu"
           >
             {menuOpen ? <FaTimes /> : <FaBars />}
@@ -361,7 +420,7 @@ const LandingPage = () => {
         </div>
 
         {menuOpen && (
-          <div className="border-t border-telaga-100 bg-krem px-4 pb-5 pt-3 lg:hidden">
+          <div className="border-t border-telaga-100 bg-krem px-4 pb-5 pt-3 xl:hidden">
             <div className="grid gap-1">
               {NAV_LINKS.map((link) => (
                 <button
@@ -374,7 +433,18 @@ const LandingPage = () => {
                 </button>
               ))}
             </div>
-            <div className="mt-3 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                navigate('/cafe-hasil-boemi');
+              }}
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-boemi-forest px-3 py-2.5 text-sm font-bold text-boemi-cream"
+            >
+              <FaUtensils />
+              Pesan Makanan Online
+            </button>
+            <div className="mt-2 grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => navigate('/login')}
@@ -809,6 +879,118 @@ const LandingPage = () => {
             Harga tiket masuk Rp15.000 per orang dan dibayar langsung di loket.
             Tarif dapat berubah saat ada acara khusus.
           </p>
+        </div>
+      </section>
+
+      {/* PESAN ONLINE - CAFE HASIL BOEMI */}
+      <section id="pesan-online" className="scroll-mt-24 px-4 py-16 sm:px-6">
+        <div className="mx-auto max-w-6xl overflow-hidden rounded-[32px] bg-gradient-to-br from-boemi-forest via-boemi-forest to-boemi-earth px-5 py-10 text-boemi-cream shadow-xl shadow-boemi-forest/20 sm:px-10 sm:py-12">
+          <div className="grid gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:items-center">
+            <div>
+              <span className="inline-flex items-center gap-2 rounded-full bg-boemi-cream/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-boemi-cream ring-1 ring-boemi-cream/25">
+                <FaUtensils className="text-[10px]" />
+                Pesan Online
+              </span>
+
+              <h2 className="mt-4 font-bebas text-3xl leading-tight tracking-wide text-boemi-cream sm:text-4xl md:text-5xl">
+                Lapar? Pesan dulu, baru jalan ke cafe
+              </h2>
+              <p className="mt-3 max-w-xl font-montserrat text-sm leading-relaxed text-boemi-cream/75 sm:text-base">
+                Seluruh menu <span className="font-semibold text-boemi-cream">Cafe Hasil Boemi</span> bisa
+                dipesan langsung dari HP. Tidak perlu mengantre di kasir — pesananmu langsung masuk
+                dapur begitu pembayaran dikonfirmasi.
+              </p>
+
+              <div className="mt-6 grid gap-2.5 sm:grid-cols-3">
+                {ORDER_STEPS.map((step, index) => (
+                  <div
+                    key={step.title}
+                    className="rounded-2xl border border-boemi-cream/15 bg-white/5 p-3 backdrop-blur-sm"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="grid h-7 w-7 place-items-center rounded-full bg-boemi-cream text-[11px] font-bold text-boemi-forest">
+                        {index + 1}
+                      </span>
+                      <span className="text-base leading-none">{step.emoji}</span>
+                    </div>
+                    <p className="mt-2 font-montserrat text-[12px] font-bold leading-snug text-boemi-cream">
+                      {step.title}
+                    </p>
+                    <p className="mt-1 font-montserrat text-[11px] leading-relaxed text-boemi-cream/60">
+                      {step.desc}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-7 flex flex-col gap-2.5 sm:flex-row sm:items-center">
+                <button
+                  type="button"
+                  onClick={() => navigate('/cafe-hasil-boemi')}
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-boemi-cream px-6 py-3.5 text-sm font-bold text-boemi-forest shadow-lg shadow-black/20 transition hover:bg-white active:scale-[0.98]"
+                >
+                  Pesan Makanan Sekarang
+                  <FaArrowRight className="text-xs" />
+                </button>
+                <a
+                  href={waLink('Halo, saya ingin tanya soal pesan online Cafe Hasil Boemi.')}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-boemi-cream/30 px-5 py-3.5 text-sm font-semibold text-boemi-cream transition hover:bg-white/10"
+                >
+                  <FaWhatsapp />
+                  Tanya dulu
+                </a>
+              </div>
+
+              <p className="mt-3 font-montserrat text-[11px] text-boemi-cream/50">
+                Bayar QRIS atau di kasir · Diantar ke lokasi pilihanmu · Buka setiap hari 08.00 – 17.00 WIB
+              </p>
+            </div>
+
+            <div className="mx-auto w-full max-w-[300px]">
+              <div className="overflow-hidden rounded-[26px] border border-boemi-cream/20 bg-white shadow-2xl shadow-black/30">
+                <div className="flex items-center gap-2.5 bg-boemi-forest px-4 py-3">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-boemi-cream text-sm">
+                    <img
+                      src={logoHasilBoemi}
+                      alt="Logo Hasil Boemi"
+                      className="h-full w-full object-cover"
+                    />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate font-bebas text-lg leading-none tracking-wide text-boemi-cream">
+                      Hasil Boemi
+                    </p>
+                    <p className="mt-1 truncate font-montserrat text-[9px] uppercase tracking-[0.16em] text-boemi-cream/60">
+                      Nature Resto &amp; Cafe
+                    </p>
+                  </div>
+                </div>
+
+                <div className="px-4 py-5 text-center">
+                  <div className="mx-auto h-32 w-32 rounded-xl border border-boemi-sage/70 bg-white p-2">
+                    <QrMock />
+                  </div>
+                  <p className="mt-3 font-montserrat text-[11px] font-bold text-boemi-forest">
+                    Scan QR di meja
+                  </p>
+                  <p className="mt-0.5 font-montserrat text-[10px] leading-relaxed text-boemi-earth/55">
+                    Atau buka telagamadiredo.id/cafe-hasil-boemi
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-1.5 border-t border-boemi-sage/60 bg-boemi-cream/40 px-3 py-2.5">
+                  <span className="flex items-center justify-center gap-1 rounded-full bg-white px-2 py-1 font-montserrat text-[10px] font-semibold text-boemi-forest ring-1 ring-boemi-sage/70">
+                    💳 QRIS
+                  </span>
+                  <span className="flex items-center justify-center gap-1 rounded-full bg-white px-2 py-1 font-montserrat text-[10px] font-semibold text-boemi-forest ring-1 ring-boemi-sage/70">
+                    🏪 Bayar di kasir
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
