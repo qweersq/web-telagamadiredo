@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   FaWhatsapp,
   FaMapMarkerAlt,
@@ -1102,6 +1102,13 @@ const LandingPage = () => {
                   {link.label}
                 </button>
               ))}
+              <button
+                type="button"
+                onClick={() => navigate('/cafe-hasil-boemi')}
+                className="w-fit text-left font-semibold text-telaga-800 transition hover:text-telaga-950"
+              >
+                Pesan Menu Cafe
+              </button>
             </div>
           </div>
 
@@ -1136,10 +1143,25 @@ const LandingPage = () => {
 
         <div className="border-t border-telaga-50 px-4 py-6 sm:px-6">
           <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 text-xs text-telaga-900/50 sm:flex-row">
-            <p>
-              &copy; {new Date().getFullYear()} Agrowisata Telaga Madiredo. Dikelola
-              BUMDes Madani Desa Madiredo.
-            </p>
+            <div className="flex flex-col items-center gap-1.5 sm:items-start">
+              <p>
+                &copy; {new Date().getFullYear()} Agrowisata Telaga Madiredo. Dikelola
+                BUMDes Madani Desa Madiredo.
+              </p>
+              <nav className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+                <Link to="/syarat-ketentuan" className="transition hover:text-telaga-800">
+                  Syarat &amp; Ketentuan
+                </Link>
+                <span aria-hidden className="text-telaga-200">|</span>
+                <Link to="/kebijakan-privasi" className="transition hover:text-telaga-800">
+                  Kebijakan Privasi
+                </Link>
+                <span aria-hidden className="text-telaga-200">|</span>
+                <Link to="/kontak" className="transition hover:text-telaga-800">
+                  Kontak Support
+                </Link>
+              </nav>
+            </div>
             <p className="flex items-center gap-1.5">
               <FaLeaf className="text-telaga-500" />
               Jaga kebersihan, nikmati alamnya.

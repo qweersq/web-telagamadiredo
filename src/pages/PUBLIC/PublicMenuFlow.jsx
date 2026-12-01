@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import PublicHeader, { StickyCartBar } from "./components/PublicHeader";
 import PublicStateScreen from "./components/PublicStateScreen";
 import ItemNoteSheet from "./components/ItemNoteSheet";
@@ -731,6 +731,25 @@ const PublicMenuFlow = () => {
         onClose={() => setNoteSheet(null)}
         onSubmit={submitNoteSheet}
       />
+
+      <footer className="mx-auto mt-6 max-w-md px-4 pb-28 text-center">
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] font-semibold text-boemi-earth/50">
+          <Link to="/syarat-ketentuan" className="transition hover:text-boemi-forest">
+            Syarat &amp; Ketentuan
+          </Link>
+          <span aria-hidden className="text-boemi-sage">|</span>
+          <Link to="/kebijakan-privasi" className="transition hover:text-boemi-forest">
+            Kebijakan Privasi
+          </Link>
+          <span aria-hidden className="text-boemi-sage">|</span>
+          <Link to="/kontak" className="transition hover:text-boemi-forest">
+            Kontak Support
+          </Link>
+        </div>
+        <p className="mt-1.5 text-[10px] text-boemi-earth/40">
+          Agrowisata Telaga Madiredo &middot; Cafe Hasil Boemi
+        </p>
+      </footer>
     </div>
   );
 };

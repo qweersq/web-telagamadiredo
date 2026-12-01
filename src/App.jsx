@@ -125,6 +125,7 @@ import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsAndConditions from './pages/TermsAndConditions';
 import DeleteAccount from './pages/DeleteAccount';
 import CustomOrderPage from './pages/CustomOrderPage';
+import LegalPage from './pages/PUBLIC/LegalPage';
 import AICreditPage from './pages/AICreditPage';
 import OrderForm from './pages/OrderForm';
 import VerifyWA from './pages/VerifyWA';
@@ -239,6 +240,9 @@ function App() {
             <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
             <Route path="/delete-account" element={<DeleteAccount />} />
             <Route path="/custom-order" element={<CustomOrderPage />} />
+            <Route path="/syarat-ketentuan" element={<LegalPage pageId="terms" />} />
+            <Route path="/kebijakan-privasi" element={<LegalPage pageId="privacy" />} />
+            <Route path="/kontak" element={<LegalPage pageId="contact" />} />
             <Route path="/cafe-hasil-boemi/:token" element={<PublicMenuFlow />} />
             <Route path="/cafe-hasil-boemi" element={<PublicMenuFlow />} />
             {/* Tautan QR lama /m/:token tetap jalan, dialihkan ke path baru */}
