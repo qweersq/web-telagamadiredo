@@ -39,11 +39,16 @@ const TIKTOK_URL = 'https://www.tiktok.com/@telaga.madiredo';
 const waLink = (message) =>
   `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 
+// Sementara dimatikan: selama peninjauan payment gateway, landing page hanya
+// boleh menampilkan alur pembayaran pesanan online (cafe). Ubah ke `true`
+// untuk menampilkan kembali info harga & pembelian tiket.
+const SHOW_TICKET_INFO = false;
+
 const NAV_LINKS = [
   { id: 'tentang', label: 'Tentang' },
   { id: 'pool-resto', label: 'Pool & Resto' },
   { id: 'wahana', label: 'Wahana' },
-  { id: 'tiket', label: 'Tiket' },
+  ...(SHOW_TICKET_INFO ? [{ id: 'tiket', label: 'Tiket' }] : []),
   { id: 'pesan-online', label: 'Pesan Online' },
   { id: 'lokasi', label: 'Lokasi' },
   { id: 'faq', label: 'FAQ' },
@@ -140,16 +145,17 @@ const FAQS = [
   {
     q: 'Berapa harga tiket masuknya?',
     a: 'Tiket masuk Rp15.000 per orang, berlaku setiap hari termasuk Sabtu, Minggu, dan hari libur nasional. Tarif anak dan dewasa sama, dan tiket sudah termasuk akses area telaga, taman, serta playground. Pembayaran dilakukan langsung di loket (tunai atau QRIS).',
+    ticketOnly: true,
   },
   {
     q: 'Apakah bisa reservasi rombongan?',
-    a: 'Bisa. Untuk rombongan sekolah, kantor, atau keluarga besar, cukup konfirmasi jumlah orang lewat WhatsApp agar loket dan area parkir disiapkan. Saat ini pembelian hanya untuk tiket masuk harian.',
+    a: 'Bisa. Untuk rombongan sekolah, kantor, atau keluarga besar, cukup konfirmasi jumlah orang lewat WhatsApp agar loket dan area parkir disiapkan.',
   },
   {
     q: 'Apakah bisa berenang di telaga?',
     a: 'Pengunjung bisa menikmati kolam alami dan wahana air. Anak-anak wajib didampingi dan menggunakan pelampung yang tersedia di lokasi.',
   },
-];
+].filter((faq) => SHOW_TICKET_INFO || !faq.ticketOnly);
 
 const scrollToSection = (id) => {
   const el = document.getElementById(id);
@@ -405,7 +411,7 @@ const LandingPage = () => {
               className="inline-flex items-center gap-2 rounded-full bg-senja-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-senja-500/30 transition hover:bg-senja-600"
             >
               <FaWhatsapp />
-              Tanya Tiket
+              {SHOW_TICKET_INFO ? 'Tanya Tiket' : 'Tanya Kami'}
             </a>
           </div>
 
@@ -496,17 +502,28 @@ const LandingPage = () => {
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <a
-                href={waLink(
-                  'Halo Telaga Madiredo, saya ingin bertanya soal tiket masuk / jadwal kunjungan.'
-                )}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-telaga-700 px-6 py-3 text-sm font-semibold text-white shadow-xl shadow-telaga-700/25 transition hover:bg-telaga-800"
-              >
-                <FaTicketAlt />
-                Tanya Tiket via WhatsApp
-              </a>
+              {SHOW_TICKET_INFO ? (
+                <a
+                  href={waLink(
+                    'Halo Telaga Madiredo, saya ingin bertanya soal tiket masuk / jadwal kunjungan.'
+                  )}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full bg-telaga-700 px-6 py-3 text-sm font-semibold text-white shadow-xl shadow-telaga-700/25 transition hover:bg-telaga-800"
+                >
+                  <FaTicketAlt />
+                  Tanya Tiket via WhatsApp
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => navigate('/cafe-hasil-boemi')}
+                  className="inline-flex items-center gap-2 rounded-full bg-boemi-forest px-6 py-3 text-sm font-semibold text-boemi-cream shadow-xl shadow-boemi-forest/25 transition hover:bg-boemi-earth"
+                >
+                  <FaUtensils />
+                  Pesan Makanan Online
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => goToSection('wahana')}
@@ -520,7 +537,9 @@ const LandingPage = () => {
             <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-xs text-telaga-900/70 sm:text-sm">
               {[
                 { icon: FaClock, text: 'Buka 08.00 – 17.00 WIB' },
-                { icon: FaTicketAlt, text: 'Tiket Rp15.000' },
+                ...(SHOW_TICKET_INFO
+                  ? [{ icon: FaTicketAlt, text: 'Tiket Rp15.000' }]
+                  : []),
                 { icon: FaStar, text: '4,6 di Google Maps' },
               ].map((item) => (
                 <span key={item.text} className="inline-flex items-center gap-2">
@@ -542,12 +561,14 @@ const LandingPage = () => {
               </div>
             </div>
 
-            <div className="absolute -left-3 top-6 rounded-2xl bg-white/95 px-4 py-3 shadow-xl shadow-telaga-900/10 sm:-left-6">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-telaga-600">
-                Tiket masuk
-              </p>
-              <p className="font-bebas text-2xl leading-none text-telaga-950">15K</p>
-            </div>
+            {SHOW_TICKET_INFO && (
+              <div className="absolute -left-3 top-6 rounded-2xl bg-white/95 px-4 py-3 shadow-xl shadow-telaga-900/10 sm:-left-6">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-telaga-600">
+                  Tiket masuk
+                </p>
+                <p className="font-bebas text-2xl leading-none text-telaga-950">15K</p>
+              </div>
+            )}
 
             <div className="absolute -right-2 bottom-10 rounded-2xl bg-senja-500 px-4 py-3 text-white shadow-xl shadow-senja-600/30 sm:-right-5">
               <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-senja-100">
@@ -561,7 +582,11 @@ const LandingPage = () => {
 
       {/* QUICK INFO */}
       <section className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="grid gap-3 rounded-3xl border border-telaga-100 bg-white p-4 shadow-[0_24px_60px_-48px_rgba(20,83,45,0.6)] sm:grid-cols-2 lg:grid-cols-4 lg:p-5">
+        <div
+          className={`grid gap-3 rounded-3xl border border-telaga-100 bg-white p-4 shadow-[0_24px_60px_-48px_rgba(20,83,45,0.6)] sm:grid-cols-2 lg:p-5 ${
+            SHOW_TICKET_INFO ? 'lg:grid-cols-4' : 'lg:grid-cols-3'
+          }`}
+        >
           {[
             {
               icon: FaClock,
@@ -569,12 +594,16 @@ const LandingPage = () => {
               value: '09.00 – 16.00 WIB',
               sub: 'Weekend 08.00 – 17.00',
             },
-            {
-              icon: FaTicketAlt,
-              label: 'Tiket Masuk',
-              value: 'Rp15.000',
-              sub: 'Bayar langsung di loket',
-            },
+            ...(SHOW_TICKET_INFO
+              ? [
+                  {
+                    icon: FaTicketAlt,
+                    label: 'Tiket Masuk',
+                    value: 'Rp15.000',
+                    sub: 'Bayar langsung di loket',
+                  },
+                ]
+              : []),
             {
               icon: FaMapMarkerAlt,
               label: 'Lokasi',
@@ -641,7 +670,9 @@ const LandingPage = () => {
           <div className="grid gap-4 sm:grid-cols-2">
             {[
               { value: '1 jam', label: 'Dari Kota Malang', tone: 'green' },
-              { value: '15K', label: 'Tiket masuk / orang', tone: 'orange' },
+              ...(SHOW_TICKET_INFO
+                ? [{ value: '15K', label: 'Tiket masuk / orang', tone: 'orange' }]
+                : []),
               { value: '08–17', label: 'Jam buka weekend', tone: 'orange' },
               { value: '09–16', label: 'Jam buka weekday', tone: 'green' },
             ].map((stat) => (
@@ -785,8 +816,9 @@ const LandingPage = () => {
       </section>
 
       {/* TIKET */}
-      <section id="tiket" className="scroll-mt-24 bg-telaga-950 py-20 text-white">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      {SHOW_TICKET_INFO && (
+        <section id="tiket" className="scroll-mt-24 bg-telaga-950 py-20 text-white">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="max-w-2xl">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-telaga-100">
               <FaTicketAlt className="text-[10px]" />
@@ -881,6 +913,7 @@ const LandingPage = () => {
           </p>
         </div>
       </section>
+      )}
 
       {/* PESAN ONLINE - CAFE HASIL BOEMI */}
       <section id="pesan-online" className="scroll-mt-24 px-4 py-16 sm:px-6">
@@ -1105,7 +1138,9 @@ const LandingPage = () => {
                 {[
                   'Dari Kota Malang arah Batu / Pujon, sekitar 31 km atau 1 jam berkendara.',
                   'Masuk ke Desa Madiredo, ikuti papan penunjuk Agrowisata Telaga Madiredo.',
-                  'Parkir di area loket utama, tiket dibeli di loket sebelum masuk kawasan.',
+                  SHOW_TICKET_INFO
+                    ? 'Parkir di area loket utama, tiket dibeli di loket sebelum masuk kawasan.'
+                    : 'Parkir di area loket utama, lalu jalan kaki sebentar ke area telaga.',
                   'Untuk rombongan bus, konfirmasi dulu agar area parkir disiapkan.',
                 ].map((step, index) => (
                   <li key={step} className="flex gap-4">
@@ -1186,8 +1221,9 @@ const LandingPage = () => {
               Akhir pekan lebih tenang dimulai dari sini
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-telaga-50/80">
-              Tanya jam buka, harga tiket masuk, atau konfirmasi kedatangan
-              rombongan. Tim kami balas lewat WhatsApp pada jam operasional.
+              {SHOW_TICKET_INFO
+                ? 'Tanya jam buka, harga tiket masuk, atau konfirmasi kedatangan rombongan. Tim kami balas lewat WhatsApp pada jam operasional.'
+                : 'Tanya jam buka atau konfirmasi kedatangan rombongan. Tim kami balas lewat WhatsApp pada jam operasional.'}
             </p>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <a
