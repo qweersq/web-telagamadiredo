@@ -926,7 +926,7 @@ const LandingPage = () => {
               </span>
 
               <h2 className="mt-4 font-bebas text-3xl leading-tight tracking-wide text-boemi-cream sm:text-4xl md:text-5xl">
-                Lapar? Pesan dulu, baru jalan ke cafe
+                Lapar? Pesan dulu, kami antarkan
               </h2>
               <p className="mt-3 max-w-xl font-montserrat text-sm leading-relaxed text-boemi-cream/75 sm:text-base">
                 Seluruh menu <span className="font-semibold text-boemi-cream">Cafe Hasil Boemi</span> bisa
