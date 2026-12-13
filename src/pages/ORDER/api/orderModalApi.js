@@ -1,4 +1,5 @@
 import instance from '../../../config/api';
+import { toLocalDateString } from '../../../utils/dateUtils';
 
 /**
  * API service untuk modal order list berdasarkan payment status dan service status
@@ -74,8 +75,12 @@ export const getServiceStatusOrders = async (status, params = {}) => {
 export const formatDateForAPI = (date) => {
   if (!date) return null;
   
+  // Tanggal bisnis memakai komponen waktu LOKAL (bukan UTC), supaya
+  // transaksi 00.00–06.59 WIB tidak terkirim sebagai tanggal kemarin.
+  if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)) return date;
   const dateObj = typeof date === 'string' ? new Date(date) : date;
-  return dateObj.toISOString().split('T')[0];
+  if (!dateObj || Number.isNaN(dateObj.getTime())) return null;
+  return toLocalDateString(dateObj);
 };
 
 /**

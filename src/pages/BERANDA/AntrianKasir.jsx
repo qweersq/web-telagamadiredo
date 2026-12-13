@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { toLocalDateString } from '../../utils/dateUtils';
 import { useParams, useLocation, useNavigate } from "react-router-dom";
 import { format } from "date-fns";
 import { id } from "date-fns/locale";
@@ -71,7 +72,7 @@ const AntrianKasir = () => {
   // Fungsi untuk memformat tanggal ke format database (YYYY-MM-DD)
   const formatDateForDB = (dateString) => {
     const date = new Date(dateString);
-    return date.toISOString().split("T")[0];
+    return toLocalDateString(date);
   };
 
   // Helper function untuk mendapatkan userData dari API

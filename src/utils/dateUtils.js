@@ -13,6 +13,16 @@ export const toLocalDateString = (date = new Date()) => {
 };
 
 /**
+ * Format tanggal + jam dari komponen LOKAL menjadi "YYYY-MM-DDTHH:mm",
+ * format yang diminta `<input type="datetime-local">`.
+ */
+export const toLocalDateTimeString = (date = new Date()) => {
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  return `${toLocalDateString(date)}T${hours}:${minutes}`;
+};
+
+/**
  * Normalisasi nilai jam (legacy) menjadi "HH:mm".
  * Data lama menyimpan range seperti "16:00-18:00"; ambil jam mulainya agar
  * tetap kompatibel dengan `<input type="time">` dan `new Date(date + 'T' + time)`.

@@ -1,35 +1,31 @@
 import React, { useState, useEffect } from 'react';
 import AnimatedButton from '../Design/AnimatedButton';
+import { toLocalDateString } from '../../utils/dateUtils';
 
 const DateRangePicker = ({ dateRange, setDateRange, onDateChange }) => {
   const [showCustomPicker, setShowCustomPicker] = useState(false);
   const [selectedMonth, setSelectedMonth] = useState('');
   const [selectedYear, setSelectedYear] = useState('');
 
-  // Format date untuk input
+  // Format date untuk input (tanggal lokal, BUKAN UTC)
   const formatDateForInput = (dateString) => {
     if (!dateString) return '';
     const date = new Date(dateString);
-    return date.toISOString().split('T')[0];
+    return toLocalDateString(date);
   };
 
-  // Format date untuk database
+  // Format date untuk database (tanggal lokal).
+  // `toISOString()` menggeser tanggal mundur 1 hari di WIB: tanggal 1 Des lokal
+  // menjadi "30 Nov" karena 00.00 WIB = 17.00 UTC hari sebelumnya.
   const formatDateForDB = (dateString) => {
     const date = new Date(dateString);
-    const formatted = date.toISOString().split('T')[0];
-    console.log('formatDateForDB - input:', dateString);
-    console.log('formatDateForDB - date object:', date);
-    console.log('formatDateForDB - output:', formatted);
-    return formatted;
+    return toLocalDateString(date);
   };
 
   // Get Indonesia time
   const getIndonesiaTime = () => {
-    const now = new Date();
-    // Get Indonesia time by adding 7 hours to UTC
-    const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
-    const indonesiaTime = new Date(utc + (7 * 3600000));
-    return indonesiaTime;
+    // Tanggal bisnis memakai komponen waktu lokal (WIB di mesin produksi)
+    return new Date();
   };
 
   // Handle quick date selection

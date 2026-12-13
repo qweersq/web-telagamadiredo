@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { toLocalDateString } from '../../utils/dateUtils';
 import { X, CheckCircle, FileText, Calendar, Clock } from 'lucide-react';
 import AnimatedButton from '../Design/AnimatedButton';
 
@@ -20,7 +21,7 @@ const PrintChecklistModal = ({ isOpen, onClose, order, onPrintAll, onPrintSelect
           groupKey: `${group.treatment?.id}-${group.discount?.id || 'no-discount'}`,
           treatment: group.treatment?.name || 'Unknown Treatment',
           processTime: group.process_time || 'standard',
-          dueDate: group.due_date || new Date().toISOString().slice(0, 10),
+          dueDate: group.due_date || toLocalDateString(),
           item: {
             brand: item.brand || '',
             name: item.name || '',

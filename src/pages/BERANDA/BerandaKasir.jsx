@@ -4,6 +4,7 @@ import dayjs from "dayjs";
 import { Info, X, HelpCircle, Clock, Loader2, CheckCircle, Package, ShoppingBag } from "lucide-react";
 import instance from "../../config/api";
 import { getUserProfile, getActiveShiftId, invalidateUserProfileCache } from "../../utils/userProfileHelper";
+import { toLocalDateString } from "../../utils/dateUtils";
 import Header from "../../components/Com Header/Header";
 import ConfirmationModal from "../../components/Modal/ConfirmationModal";
 import InfoModal from "../../components/Modal/InfoModal";
@@ -44,7 +45,7 @@ const BerandaKasir = () => {
     if (localSavedRange) {
       return JSON.parse(localSavedRange);
     }
-    const today = new Date().toISOString().split("T")[0];
+    const today = toLocalDateString();
     return {
       startDate: today,
       endDate: today,
@@ -104,7 +105,7 @@ const BerandaKasir = () => {
   // Fungsi untuk memformat tanggal ke format database (YYYY-MM-DD)
   const formatDateForDB = (dateString) => {
     const date = new Date(dateString);
-    return date.toISOString().split("T")[0];
+    return toLocalDateString(date);
   };
 
   // Helper function untuk mendapatkan userData dari API

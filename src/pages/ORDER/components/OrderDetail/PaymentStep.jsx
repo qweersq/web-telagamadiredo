@@ -8,6 +8,7 @@ import QuickOrderDiscountModal from '../../../../components/QuickInput/QuickOrde
 import PhotoGalleryModal from '../../../../components/Modal/PhotoGalleryModal';
 import { getPhotoUrl } from '../../../../utils/photoUrlHelper';
 import { getActiveShiftId } from '../../../../utils/userProfileHelper';
+import { toLocalDateString } from '../../../../utils/dateUtils';
 import { getDiscounts } from '../../api/orderApi';
 import {
   formatCurrency,
@@ -399,7 +400,7 @@ const PaymentStep = ({ total, discounts = [], submitOrderData = null, fetchOrder
       payment_method_id: paymentData.account.payment_method_id || paymentData.account.payment_method?.id || null, // ✅ Use payment_method_id from finance account
       money_received: paymentData.money_received || null, // ✅ NEW: Cash change tracking
       change_amount: paymentData.change_amount || null, // ✅ NEW: Cash change tracking
-      date: new Date().toISOString().split('T')[0],
+      date: toLocalDateString(),
       notes: "",
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),

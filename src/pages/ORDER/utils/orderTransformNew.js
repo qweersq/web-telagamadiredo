@@ -1,6 +1,7 @@
 import { getActiveShiftId, getUserData } from '../../../utils/userProfileHelper';
 import { getPhotoUrl } from '../../../utils/photoUrlHelper';
 import instance from '../../../config/api';
+import { toLocalDateString } from '../../../utils/dateUtils';
 
 // Cache for points settings
 let pointsSettingsCache = { redeem_rate: 50 }; // Default: 50 (100 poin = Rp 5.000)
@@ -285,7 +286,7 @@ export function transformApiToFETemplate(apiOrder) {
     branch_type: apiOrder.branch?.branch_type || null, // For droppoint badge
     branch_name: apiOrder.branch?.name || null, // For droppoint badge
     tenant_id: apiOrder.tenant_id || null,
-    entry_date: apiOrder.entry_date || new Date().toISOString().split('T')[0],
+    entry_date: apiOrder.entry_date || toLocalDateString(),
     created_at: apiOrder.created_at || apiOrder.createdAt || null, // jam pembuatan order
     quantity: apiOrder.quantity || 0,
     order_type: apiOrder.order_type || 'offline',
@@ -415,7 +416,7 @@ export async function transformFETemplateToApi(feTemplate) {
   // Get active shift ID untuk consistency
   const activeShiftId = await getActiveShiftId();
 
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayIso = toLocalDateString();
 
   // Flatten grouped order details back to individual order details
   const orderDetails = feTemplate.order_details.flatMap((group, groupIndex) => {

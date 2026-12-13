@@ -1,4 +1,5 @@
 import React, { useRef } from 'react';
+import { toLocalDateString } from '../../../../utils/dateUtils';
 
 const TreatmentModal = ({ open, treatments, onSelect, onClose }) => {
   const qtyRef = useRef();
@@ -11,7 +12,7 @@ const TreatmentModal = ({ open, treatments, onSelect, onClose }) => {
         <h3 className="text-lg font-semibold mb-4">Pilih Layanan</h3>
         <div className="flex gap-2 mb-2">
           <input ref={qtyRef} type="number" min={1} defaultValue={1} placeholder="Qty" className="w-1/3 p-2 border rounded-lg" />
-          <input ref={dueRef} type="date" defaultValue={new Date().toISOString().split('T')[0]} className="w-1/3 p-2 border rounded-lg" />
+          <input ref={dueRef} type="date" defaultValue={toLocalDateString()} className="w-1/3 p-2 border rounded-lg" />
           <input ref={diskonRef} type="number" min={0} defaultValue={0} placeholder="Diskon" className="w-1/3 p-2 border rounded-lg" />
         </div>
         <div className="space-y-2">
@@ -20,7 +21,7 @@ const TreatmentModal = ({ open, treatments, onSelect, onClose }) => {
               key={treatment.id}
               onClick={() => onSelect(treatment, {
                 qty: Number(qtyRef.current.value) || 1,
-                due_date: dueRef.current.value || new Date().toISOString().split('T')[0],
+                due_date: dueRef.current.value || toLocalDateString(),
                 discount: Number(diskonRef.current.value) || 0
               })}
               className="p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-telaga-300 hover:bg-telaga-50"

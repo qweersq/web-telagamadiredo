@@ -20,6 +20,7 @@ import {getUserProfile, getActiveShiftId, invalidateUserProfileCache} from '../.
 import {formatNumber, formatOrderType, ORDER_TYPE} from '../../utils/labelFormatter';
 import {isFnbTreatment, isKitchenTreatment, filterTreatmentsForOutlet, ORDER_MODE} from '../../utils/treatmentHelper';
 import instance from '../../config/api';
+import { toLocalDateString } from '../../utils/dateUtils';
 
 // Helper function untuk mendapatkan userData dari API
 async function getUserData() {
@@ -99,7 +100,7 @@ const QuickOrder = () => {
   const [paymentValidation, setPaymentValidation] = useState({ isValid: false, errors: {}, warnings: {} });
   const [requestPickup, setRequestPickup] = useState(false);
   const [notification, setNotification] = useState({ show: false, message: '' });
-  const [pickupDate, setPickupDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [pickupDate, setPickupDate] = useState(() => toLocalDateString());
   const [pickupTime, setPickupTime] = useState('14:00');
   const [showPrintModal, setShowPrintModal] = useState(false);
   const [printOrderData, setPrintOrderData] = useState(null);
@@ -568,9 +569,9 @@ const QuickOrder = () => {
       const defaultDueDate = () => {
         const d = new Date();
         d.setDate(d.getDate() + 2);
-        return d.toISOString().slice(0, 10);
+        return toLocalDateString(d);
       };
-      const todayIso = new Date().toISOString().slice(0, 10);
+      const todayIso = toLocalDateString();
 
       // Hitung unique item_id sebagai fallback quantity
       const uniqueItemIds = new Set(
@@ -587,7 +588,7 @@ const QuickOrder = () => {
         customer_id: isOrderWalkIn ? null : activeCustomer.id,
         customer_name: isOrderWalkIn && guestName ? guestName : null,
         branch_id: userData?.branch_id || 1, // Gunakan branch_id dari userData atau default
-        entry_date: new Date().toISOString().slice(0, 10), // ✅ Set entry_date saat submit (waktu sebenarnya order dibuat)
+        entry_date: toLocalDateString(), // ✅ Set entry_date saat submit (waktu sebenarnya order dibuat)
         quantity: orderData.quantity || fallbackQuantity,
         order_type: needsGuestFields
           ? (orderData.order_type || ORDER_TYPE.DINE_IN)
@@ -768,7 +769,7 @@ const QuickOrder = () => {
             points_to_redeem: pointsToRedeem > 0 ? pointsToRedeem : null, // ✅ Points to redeem (backend will validate & adjust)
             total_price: Math.round(calculatedSubtotal), // ✅ Total price = subtotal (before discount)
             total_process_time_cost: 0,
-            date: new Date().toISOString().slice(0, 10),
+            date: toLocalDateString(),
             money: calculatedPaid,
             change: calculatedChange, // ✅ Recalculated based on final_price (for preview only)
             evidence_photo: '',
@@ -788,7 +789,7 @@ const QuickOrder = () => {
                 payment_method_id: p.payment_method_id || p.payment_method?.id || null, // ✅ Use payment_method_id from finance account
                 money_received: p.money_received || null, // ✅ NEW: Cash change tracking
                 change_amount: p.change_amount || null, // ✅ NEW: Cash change tracking
-                date: new Date().toISOString().slice(0, 10),
+                date: toLocalDateString(),
                 notes: ""
               }))
           };
@@ -1151,7 +1152,7 @@ const QuickOrder = () => {
                         value={pickupDate}
                         onChange={e => setPickupDate(e.target.value)}
                         className="border rounded-lg px-3 py-2 text-sm font-montserrat focus:ring-2 focus:ring-telaga-400 w-full"
-                        min={new Date().toISOString().slice(0, 10)}
+                        min={toLocalDateString()}
                       />
                     </div>
                     <div className="flex flex-col">

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Calendar, MapPin, Filter } from 'lucide-react';
 import AnimatedButton from '../Design/AnimatedButton';
+import { toLocalDateString } from '../../utils/dateUtils';
 
 const FilterModal = ({ isOpen, onClose, branches, selectedBranchId, onBranchChange, startDate, endDate, onDateChange, onApplyFilter }) => {
   const [localBranchId, setLocalBranchId] = useState(selectedBranchId);
@@ -31,11 +32,11 @@ const FilterModal = ({ isOpen, onClose, branches, selectedBranchId, onBranchChan
   const formatDateForInput = (dateString) => {
     if (!dateString) return '';
     const date = new Date(dateString);
-    return date.toISOString().slice(0, 10);
+    return toLocalDateString(date);
   };
 
   const getTodayDate = () => {
-    return new Date().toISOString().slice(0, 10);
+    return toLocalDateString();
   };
 
   return (

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { toLocalDateString } from '../../utils/dateUtils';
 import { useNavigate } from "react-router-dom";
 import instance from "../../config/api";
 import dayjs from 'dayjs';
@@ -37,7 +38,7 @@ const BerandaQC = () => {
     if (localSavedRange) {
       return JSON.parse(localSavedRange);
     }
-    const today = new Date().toISOString().split("T")[0];
+    const today = toLocalDateString();
     return {
       startDate: today,
       endDate: today,
@@ -62,7 +63,7 @@ const BerandaQC = () => {
   // Fungsi untuk memformat tanggal ke format database (YYYY-MM-DD)
   const formatDateForDB = (dateString) => {
     const date = new Date(dateString);
-    return date.toISOString().split("T")[0];
+    return toLocalDateString(date);
   };
 
   // Helper function untuk mendapatkan userData dari API

@@ -1,14 +1,17 @@
 import React, { createContext, useContext, useReducer, useMemo } from 'react';
+import { toLocalDateString } from '../../../utils/dateUtils';
 
 // Initial state template FE
-const initialState = {
+// Dibuat sebagai factory: tanggal harus dihitung saat dipakai, bukan saat modul
+// di-load (kalau app dibiarkan terbuka lewat tengah malam, entry_date jadi basi).
+const createInitialState = () => ({
   // Order data
   id: null,
   customer: null,
   branch_id: 1,
   tenant_id: null, // Tambahkan tenant_id
   shift_id: null, // ✅ Add shift_id
-  entry_date: new Date().toISOString().split('T')[0],
+  entry_date: toLocalDateString(),
   quantity: 0,
   order_type: 'offline',
   
@@ -53,7 +56,7 @@ const initialState = {
   loading: false,
   error: null,
   currentStep: 1
-};
+});
 
 // Action types
 const ACTIONS = {
@@ -155,7 +158,7 @@ const orderDetailReducer = (state, action) => {
       };
       
     case ACTIONS.RESET_STATE:
-      return initialState;
+      return createInitialState();
 
     case ACTIONS.UPDATE_FIELD:
       return {
@@ -173,7 +176,7 @@ const OrderDetailContext = createContext();
 
 // Provider component
 export const OrderDetailProvider = ({ children }) => {
-  const [state, dispatch] = useReducer(orderDetailReducer, initialState);
+  const [state, dispatch] = useReducer(orderDetailReducer, undefined, createInitialState);
 
   // Memoized actions to prevent infinite loops
   const actions = useMemo(() => ({

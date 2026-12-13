@@ -3,6 +3,8 @@
  * Centralized formatting functions for consistent display across the application
  */
 
+import { toLocalDateString, toLocalDateTimeString } from './dateUtils';
+
 // ============================================================================
 // PAYMENT METHOD FORMATTERS
 // ============================================================================
@@ -499,40 +501,50 @@ export const DELIVERY_STATUS = {
 // DATE UTILITY FUNCTIONS
 // ============================================================================
 
+// Catatan: semua konversi tanggal bisnis di sini memakai komponen waktu LOKAL.
+// `toISOString()` mengonversi ke UTC sehingga di WIB (UTC+7) tanggal bergeser
+// mundur 1 hari untuk jam 00.00–06.59 (mis. 13 Des 06.00 → tersimpan 12 Des).
+
 /**
- * Get today's date in YYYY-MM-DD format for input fields
+ * Get today's date in YYYY-MM-DD format for input fields (tanggal lokal)
  * @returns {string} - Today's date in YYYY-MM-DD format
  */
 export const getTodayDateString = () => {
-  return new Date().toISOString().slice(0, 10);
+  return toLocalDateString();
 };
 
 /**
- * Get today's date and time in YYYY-MM-DDTHH:MM format for input fields
+ * Get today's date and time in YYYY-MM-DDTHH:MM format for input fields (lokal)
  * @returns {string} - Today's date and time in YYYY-MM-DDTHH:MM format
  */
 export const getTodayDateTimeString = () => {
-  return new Date().toISOString().slice(0, 16);
+  return toLocalDateTimeString();
 };
 
 /**
- * Convert date to input field format (YYYY-MM-DD)
+ * Convert date to input field format (YYYY-MM-DD), memakai tanggal lokal
  * @param {string|Date} date - Date to convert
  * @returns {string} - Date in YYYY-MM-DD format
  */
 export const toInputDateString = (date) => {
   if (!date) return '';
-  return new Date(date).toISOString().slice(0, 10);
+  // String "YYYY-MM-DD" sudah berupa tanggal bisnis, jangan di-parse ulang
+  if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)) return date;
+  const parsed = new Date(date);
+  if (Number.isNaN(parsed.getTime())) return '';
+  return toLocalDateString(parsed);
 };
 
 /**
- * Convert date to input datetime field format (YYYY-MM-DDTHH:MM)
+ * Convert date to input datetime field format (YYYY-MM-DDTHH:MM), waktu lokal
  * @param {string|Date} date - Date to convert
  * @returns {string} - Date in YYYY-MM-DDTHH:MM format
  */
 export const toInputDateTimeString = (date) => {
   if (!date) return '';
-  return new Date(date).toISOString().slice(0, 16);
+  const parsed = new Date(date);
+  if (Number.isNaN(parsed.getTime())) return '';
+  return toLocalDateTimeString(parsed);
 };
 
 /**

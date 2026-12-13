@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { getOrders } from '../api/orderApi';
 import { transformOrderListNew } from '../utils/orderTransformNew';
+import { toLocalDateString } from '../../../utils/dateUtils';
 
 export const useOrderDashboardData = (params) => {
   
@@ -105,9 +106,10 @@ export const useOrderDashboardData = (params) => {
       // If there's a search term, we want to search all dates
       if (!hasSearch) {
         // ✅ FIX: Default filter: hari ini untuk entry_date jika tidak ada filter tanggal dan tidak ada search
-        const today = new Date();
-        const todayStr = today.toISOString().split('T')[0];
-        
+        // Pakai tanggal LOKAL (bukan toISOString/UTC) agar transaksi 00.00–06.59 WIB
+        // tidak ikut terfilter ke tanggal kemarin.
+        const todayStr = toLocalDateString();
+
         filterObj.entry_date = todayStr; // ✅ FIX: Default hari ini (bukan kemarin-hari ini)
       }
       // If there's a search term, don't add any date filter (search all dates)

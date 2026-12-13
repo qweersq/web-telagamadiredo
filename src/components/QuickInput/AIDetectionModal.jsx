@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { toLocalDateString } from '../../utils/dateUtils';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   X, Camera, Image as ImageIcon, Sparkles, Check, Plus, Search, AlertCircle
@@ -303,7 +304,7 @@ const AIDetectionModal = ({ open, onClose, onResult, treatments = [], customerId
     const defaultDueDate = () => {
       const d = new Date();
       d.setDate(d.getDate() + 2);
-      return d.toISOString().slice(0, 10);
+      return toLocalDateString(d);
     };
 
     const map = new Map();
@@ -391,7 +392,7 @@ const AIDetectionModal = ({ open, onClose, onResult, treatments = [], customerId
             dueDate: (() => {
               const d = new Date();
               d.setDate(d.getDate() + 2);
-              return d.toISOString().slice(0, 10);
+              return toLocalDateString(d);
             })(),
             discount: null,
             custom_price: null,

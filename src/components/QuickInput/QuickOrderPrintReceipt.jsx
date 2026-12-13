@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { toLocalDateString } from '../../utils/dateUtils';
 import { CheckCircle, CreditCard, User, Calendar, DollarSign, Printer, Settings, Bluetooth, FileText, Tag, Send, XIcon, MessageCircle, Copy, ArrowLeft, RefreshCw, Clock, ChefHat } from 'lucide-react';
 import { thermalPrinterService } from '../../services/thermalPrinterService';
 import { getOrderDetailsSummary, generateOrderDetails } from '../../services/thermalPrinterInvoiceTemplate';
@@ -1034,7 +1035,7 @@ Salam hangat,
           groupKey: `${group.treatment?.id}-${group.discount?.id || 'no-discount'}`,
           treatment: group.treatment?.name || 'Unknown Treatment',
           processTime: group.process_time || 'standard',
-          dueDate: group.due_date || new Date().toISOString().slice(0, 10),
+          dueDate: group.due_date || toLocalDateString(),
           item: {
             brand: item.brand || '',
             name: item.name || '',
