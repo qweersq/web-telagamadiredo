@@ -61,6 +61,13 @@ const steps = [
   { label: 'Pembayaran', key: 'payment' },
 ];
 
+// Detail kunjungan (cafe/mixed) diisi default supaya kasir tidak perlu mengetik:
+// nama pemesan "Tanpa Nama" dan nomor meja "00". Nilainya SELALU sama, tidak
+// diingat dari transaksi sebelumnya. Hanya dipakai kalau tamu = walk-in
+// (order tanpa member) supaya data customer tidak tercampur.
+const DEFAULT_GUEST_NAME = 'Tanpa Nama';
+const DEFAULT_TABLE_NUMBER = '00';
+
 const initialOrderData = {
   customer: null,
   order_details: [],
@@ -156,6 +163,19 @@ const QuickOrder = () => {
     orderData.order_type === ORDER_TYPE.MIXED ||
     hasDineInItem
   );
+
+  // Isi otomatis detail kunjungan saat mode cafe/mixed aktif (mis. item F&B baru
+  // ditambahkan) supaya kasir tinggal submit. Nilai yang sudah diketik user tidak
+  // ditimpa.
+  useEffect(() => {
+    if (!needsGuestFields) return;
+    setOrderData((prev) => {
+      const patch = {};
+      if (!String(prev.customer_name || '').trim()) patch.customer_name = DEFAULT_GUEST_NAME;
+      if (!String(prev.table_number || '').trim()) patch.table_number = DEFAULT_TABLE_NUMBER;
+      return Object.keys(patch).length ? { ...prev, ...patch } : prev;
+    });
+  }, [needsGuestFields]);
 
   const handleValidationChange = useCallback((isValid, errors, warnings) => {
     setPaymentValidation({ isValid, errors, warnings });
@@ -824,9 +844,12 @@ const QuickOrder = () => {
       setPrintOrderData(transformedData);
       setShowPrintModal(true);
 
-      // Reset state setelah order berhasil dibuat
+      // Reset state setelah order berhasil dibuat — default detail kunjungan
+      // dipasang lagi supaya kasir langsung bisa input order berikutnya.
       setOrderData({
         ...initialOrderData,
+        customer_name: needsGuestFields ? DEFAULT_GUEST_NAME : '',
+        table_number: needsGuestFields ? DEFAULT_TABLE_NUMBER : '',
         payment: {
           ...initialOrderData.payment,
           points_to_redeem: 0

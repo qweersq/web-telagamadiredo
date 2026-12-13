@@ -7,6 +7,38 @@ import { getPaymentMethodIcon } from '../../utils/labelFormatter';
 import { uploadPaymentProof } from '../../utils/uploadHelper';
 import { getPhotoUrl } from '../../utils/photoUrlHelper';
 
+// Nominal cepat untuk "Uang Diterima": uang pas + pembulatan ke atas terdekat,
+// supaya kasir tidak perlu mengetik nominal (mis. total 33.000 → 35rb / 40rb / 50rb / 100rb).
+const CASH_ROUNDING_STEPS = [5000, 10000, 20000, 50000, 100000];
+
+const buildCashSuggestions = (amount) => {
+  if (!Number.isFinite(amount) || amount <= 0) return [];
+
+  const values = [];
+  const seen = new Set();
+
+  const pushValue = (value) => {
+    if (value <= amount || seen.has(value)) return;
+    seen.add(value);
+    values.push(value);
+  };
+
+  CASH_ROUNDING_STEPS.forEach((step) => pushValue(Math.ceil(amount / step) * step));
+
+  // Total yang sudah bulat besar (mis. 100.000) tidak menghasilkan pembulatan,
+  // jadi tetap sediakan beberapa nominal di atasnya.
+  let next = Math.ceil((amount + 10000) / 50000) * 50000;
+  while (values.length < 3) {
+    pushValue(next);
+    next += 50000;
+  }
+
+  return [
+    { label: 'Uang Pas', value: amount },
+    ...values.slice(0, 4).map((value) => ({ label: null, value })),
+  ];
+};
+
 const AddPaymentModal = ({ isOpen, onClose, onAddPayment, total = 0, paid = 0 }) => {
   const [selectedAccount, setSelectedAccount] = useState(null);
   const [amount, setAmount] = useState('');
@@ -86,8 +118,10 @@ const AddPaymentModal = ({ isOpen, onClose, onAddPayment, total = 0, paid = 0 })
   useEffect(() => {
     if (selectedAccount) {
       const sisaBayar = (total || 0) - (paid || 0);
-      setAmount(formatNumber(sisaBayar.toString()));
-      setMoneyReceived(''); // Reset money received
+      const sisaBayarFormatted = formatNumber(sisaBayar.toString());
+      setAmount(sisaBayarFormatted);
+      // Default uang diterima = uang pas, kasir tinggal ganti kalau customer bayar lebih.
+      setMoneyReceived(sisaBayarFormatted);
       setError('');
       setProofPhoto('');
       setProofPreview('');
@@ -235,6 +269,9 @@ const AddPaymentModal = ({ isOpen, onClose, onAddPayment, total = 0, paid = 0 })
 
   if (!isOpen) return null;
 
+  // Nominal cepat dihitung dari total bayar yang sedang diisi.
+  const cashSuggestions = buildCashSuggestions(parseNumber(amount));
+
   return (
     <div
       className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[9999] p-6 sm:p-8"
@@ -371,7 +408,10 @@ const AddPaymentModal = ({ isOpen, onClose, onAddPayment, total = 0, paid = 0 })
                       type="button"
                       onClick={() => {
                         const sisaBayar = (total || 0) - (paid || 0);
-                        setAmount(formatNumber(sisaBayar.toString()));
+                        const sisaBayarFormatted = formatNumber(sisaBayar.toString());
+                        setAmount(sisaBayarFormatted);
+                        // Sekalian pas-kan uang diterima (default uang pas).
+                        setMoneyReceived(sisaBayarFormatted);
                       }}
                       className="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-semibold text-blue-600 hover:text-blue-700 px-2 py-1 bg-blue-50 rounded"
                     >
@@ -399,6 +439,31 @@ const AddPaymentModal = ({ isOpen, onClose, onAddPayment, total = 0, paid = 0 })
                     className="w-full border-2 border-green-200 rounded-lg px-3 py-2 text-sm font-montserrat focus:ring-2 focus:ring-green-400 focus:border-transparent"
                     placeholder="Masukkan uang dari customer"
                   />
+
+                  {/* Nominal cepat — tinggal tap, tidak perlu ketik */}
+                  {cashSuggestions.length > 0 && (
+                    <div className="flex flex-wrap gap-2 mt-2">
+                      {cashSuggestions.map((option) => {
+                        const isActive = parseNumber(moneyReceived) === option.value;
+                        return (
+                          <button
+                            key={option.value}
+                            type="button"
+                            onClick={() => {
+                              setMoneyReceived(formatNumber(option.value.toString()));
+                              setError('');
+                            }}
+                            className={`px-3 py-1.5 rounded-lg border text-xs font-semibold font-montserrat transition-colors ${isActive
+                              ? 'border-green-500 bg-green-100 text-green-800'
+                              : 'border-gray-200 bg-gray-50 text-gray-700 hover:border-green-300 hover:bg-green-50'
+                              }`}
+                          >
+                            {option.label || `Rp ${option.value.toLocaleString('id-ID')}`}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                   {moneyReceived && (() => {
                     const numericAmount = parseNumber(amount);
                     const numericMoneyReceived = parseNumber(moneyReceived);
