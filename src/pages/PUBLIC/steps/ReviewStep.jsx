@@ -1,14 +1,10 @@
-import { useRef } from "react";
 import { formatCurrency } from "../../../utils/labelFormatter";
 import { LANDMARK_OPTIONS, PICKUP_INFO, SERVE_MODES } from "../publicOrderConfig";
-import { getPhoneState } from "../publicOrderUtils";
 
 const inputBase =
   "w-full rounded-xl border bg-boemi-cream/50 px-3 py-2 text-sm text-boemi-earth outline-none transition-colors placeholder:text-boemi-earth/30 font-montserrat";
 const inputIdle =
   "border-boemi-sage/90 focus:border-boemi-forest/50 focus:bg-white focus:ring-2 focus:ring-boemi-sky/60";
-const inputError =
-  "border-senja-400 bg-senja-50/60 focus:border-senja-500 focus:ring-2 focus:ring-senja-200";
 
 const Section = ({ title, children }) => (
   <section>
@@ -106,13 +102,9 @@ const QtyBox = ({ qty, onAdd, onRemove }) => (
 );
 
 const ReviewStep = ({ cart, summary, customer, onCustomerChange, onAdd, onRemove, onEditNote }) => {
-  const phoneRef = useRef(null);
   const nameMissing = !customer.name.trim();
   const isDelivery = customer.serve_mode === "dine-in";
   const landmarkMissing = isDelivery && !customer.landmark;
-  const phoneState = getPhoneState(customer.phone);
-  const phoneSkipped = Boolean(customer.phone_skipped);
-  const phonePending = phoneState === "empty" && !phoneSkipped;
 
   return (
     <div className="mx-auto max-w-md space-y-4 px-4 pb-4 pt-4">
@@ -214,80 +206,15 @@ const ReviewStep = ({ cart, summary, customer, onCustomerChange, onAdd, onRemove
 
           <div>
             <label className="mb-1 block text-[11px] font-bold text-boemi-earth/60 font-montserrat">
-              No. HP <span className="font-medium text-boemi-earth/35">(disarankan)</span>
+              No. HP <span className="font-medium text-boemi-earth/35">(opsional)</span>
             </label>
             <input
-              ref={phoneRef}
               value={customer.phone}
-              onChange={(event) =>
-                onCustomerChange({ phone: event.target.value, phone_skipped: false })
-              }
+              onChange={(event) => onCustomerChange({ phone: event.target.value })}
               inputMode="numeric"
               placeholder="08xxxxxxxxxx"
-              className={`${inputBase} ${phoneState === "invalid" ? inputError : inputIdle}`}
+              className={`${inputBase} ${inputIdle}`}
             />
-
-            {phoneState === "invalid" && (
-              <p className="mt-1 text-[10px] font-semibold text-senja-700 font-montserrat">
-                Nomor HP belum valid — minimal 9 digit dan diawali 08.
-              </p>
-            )}
-
-            {phonePending && (
-              <div className="mt-1.5 rounded-xl border border-boemi-sage/80 bg-boemi-cream/50 px-2.5 py-2">
-                <p className="text-[10px] leading-snug text-boemi-earth/60 font-montserrat">
-                  No. HP masih kosong. Tanpa nomor HP kami tidak bisa menghubungi kamu
-                  kalau ada kendala, mis. pesanan habis atau posisi antar sulit ditemukan.
-                </p>
-                <div className="mt-1.5 flex gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => onCustomerChange({ phone_skipped: true })}
-                    className="rounded-full bg-boemi-forest px-2.5 py-1 text-[10px] font-bold text-boemi-cream font-montserrat transition-colors hover:bg-boemi-earth active:scale-95"
-                  >
-                    Ya, lanjut tanpa no. HP
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => phoneRef.current?.focus()}
-                    className="rounded-full border border-boemi-sage bg-white px-2.5 py-1 text-[10px] font-bold text-boemi-forest font-montserrat transition-colors hover:bg-boemi-cream active:scale-95"
-                  >
-                    Isi nomor
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {phoneState === "empty" && phoneSkipped && (
-              <p className="mt-1 text-[10px] text-boemi-earth/45 font-montserrat">
-                Tanpa no. HP — kami hanya bisa memanggil lewat nama ·{" "}
-                <button
-                  type="button"
-                  onClick={() => {
-                    onCustomerChange({ phone_skipped: false });
-                    phoneRef.current?.focus();
-                  }}
-                  className="font-bold text-boemi-forest underline underline-offset-2 hover:text-boemi-earth"
-                >
-                  isi nomor
-                </button>
-              </p>
-            )}
-
-            {phoneState === "valid" && (
-              <p className="mt-1 flex items-center gap-1 text-[10px] font-semibold text-boemi-forest font-montserrat">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" className="h-2.5 w-2.5" aria-hidden>
-                  <path d="M20 6 9 17l-5-5" />
-                </svg>
-                Nomor HP tersimpan — kami hubungi kalau ada kendala.
-              </p>
-            )}
-
-            {phoneState === "empty" && !phoneSkipped && (
-              <p className="mt-1 text-[10px] text-boemi-earth/45 font-montserrat">
-                Biar kami bisa hubungi kalau pesanan ada kendala.
-              </p>
-            )}
           </div>
 
           <div>

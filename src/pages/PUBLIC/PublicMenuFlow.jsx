@@ -22,7 +22,6 @@ import {
   bundleToCartItem,
   clearOrderSession,
   forgetOrderRef,
-  getPhoneState,
   getRememberedOrderRef,
   loadOrderSession,
   rememberOrderRef,
@@ -79,7 +78,6 @@ const STEP_LABEL = {
 const EMPTY_CUSTOMER = {
   name: "",
   phone: "",
-  phone_skipped: false,
   note: "",
   serve_mode: "",
   landmark: "",
@@ -424,15 +422,11 @@ const PublicMenuFlow = () => {
     setStep(STEPS.MENU);
   };
 
-  const phoneState = getPhoneState(customer.phone);
-  const phonePending = phoneState === "empty" && !customer.phone_skipped;
-
+  // No. HP opsional: tidak ada validasi / konfirmasi, cukup field biasa.
   const isReviewReady =
     Boolean(customer.name.trim()) &&
     Boolean(customer.serve_mode) &&
-    (customer.serve_mode !== "dine-in" || Boolean(customer.landmark)) &&
-    phoneState !== "invalid" &&
-    !phonePending;
+    (customer.serve_mode !== "dine-in" || Boolean(customer.landmark));
 
   const reviewHint = !customer.name.trim()
     ? "Isi nama dulu"
@@ -440,11 +434,7 @@ const PublicMenuFlow = () => {
       ? "Pilih cara penyajian"
       : customer.serve_mode === "dine-in" && !customer.landmark
         ? "Pilih patokan antar"
-        : phoneState === "invalid"
-          ? "Periksa no. HP"
-          : phonePending
-            ? "Konfirmasi no. HP kosong"
-            : undefined;
+        : undefined;
 
   const goToPayment = () => {
     if (!isReviewReady) return;
