@@ -81,6 +81,7 @@ const EMPTY_CUSTOMER = {
   note: "",
   serve_mode: "",
   landmark: "",
+  landmark_photo: "",
 };
 
 const PublicMenuFlow = () => {

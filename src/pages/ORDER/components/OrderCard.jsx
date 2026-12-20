@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronRight, Info } from "lucide-react";
+import { ChevronRight, Info, MapPin, Image as ImageIcon } from "lucide-react";
 import dayjs from "dayjs";
 import PhotoPopup from "./PhotoPopup";
+import { getPhotoUrl } from "../../../utils/photoUrlHelper";
 import OrderStatusModal from "./OrderStatusModal";
 import {
     formatCurrency,
@@ -16,7 +17,10 @@ const OrderCard = ({ order, orderDetailStatusFilter = 'all' }) => {
     const [showPhotoPopup, setShowPhotoPopup] = useState(false);
     const [selectedPhotoIndex, setSelectedPhotoIndex] = useState(0);
     const [showStatusModal, setShowStatusModal] = useState(false);
+    const [showLandmarkPopup, setShowLandmarkPopup] = useState(false);
     const allPhotos = order.photos || [];
+    const landmarkPhotoUrl = order.landmark_photo ? getPhotoUrl(order.landmark_photo) : '';
+    const serveText = order.landmark ? `Antar ke ${order.landmark}` : (landmarkPhotoUrl ? 'Ada foto lokasi antar' : '');
 
     const isPaid = order.paymentStatus === PAYMENT_STATUS.PAID || order.payment?.status === PAYMENT_STATUS.PAID;
     const paymentStatus = order.paymentStatus || order.payment?.status || 'unpaid';
@@ -83,10 +87,35 @@ const OrderCard = ({ order, orderDetailStatusFilter = 'all' }) => {
                             </span>
                         </div>
                         <p className="text-xs text-telaga-900/65 truncate">{servicesText}</p>
+                        {serveText && (
+                            <p className="text-[11px] text-senja-700 truncate flex items-center gap-1">
+                                <MapPin className="w-3 h-3 shrink-0" />
+                                <span className="truncate">{serveText}</span>
+                            </p>
+                        )}
                         <p className="text-[11px] text-telaga-900/40 truncate">
                             Dicatat: {order.creator?.name || '-'}
                         </p>
                     </div>
+
+                    {/* Thumbnail foto lokasi antar (dari customer) */}
+                    {landmarkPhotoUrl && (
+                        <button
+                            onClick={e => { e.stopPropagation(); setShowLandmarkPopup(true); }}
+                            className="relative w-12 h-12 rounded-lg overflow-hidden border border-telaga-200 shrink-0 group"
+                            title="Lihat foto lokasi antar"
+                        >
+                            <img
+                                src={landmarkPhotoUrl}
+                                alt="Foto lokasi antar"
+                                loading="lazy"
+                                className="w-full h-full object-cover"
+                            />
+                            <span className="absolute inset-0 bg-black/0 group-hover:bg-black/25 flex items-center justify-center transition-colors">
+                                <ImageIcon className="w-4 h-4 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                            </span>
+                        </button>
+                    )}
 
                     {/* Total + Detail */}
                     <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
@@ -122,6 +151,14 @@ const OrderCard = ({ order, orderDetailStatusFilter = 'all' }) => {
                 isOpen={showPhotoPopup}
                 onClose={() => setShowPhotoPopup(false)}
                 initialIndex={selectedPhotoIndex}
+            />
+
+            {/* Popup foto lokasi antar */}
+            <PhotoPopup
+                photos={landmarkPhotoUrl ? [landmarkPhotoUrl] : []}
+                isOpen={showLandmarkPopup}
+                onClose={() => setShowLandmarkPopup(false)}
+                initialIndex={0}
             />
 
             {/* Order Status Modal */}

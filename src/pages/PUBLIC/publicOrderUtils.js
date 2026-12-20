@@ -344,6 +344,7 @@ export const buildOrderPayload = ({ token, cart, method, customer }) => ({
   })),
   serve_mode: customer.serve_mode === "takeaway" ? "takeaway" : "dine-in",
   landmark: customer.serve_mode === "takeaway" ? undefined : customer.landmark || undefined,
+  landmark_photo: customer.serve_mode === "takeaway" ? undefined : customer.landmark_photo || undefined,
   note: String(customer.note || "").trim() || undefined,
   method: method === "cashier" ? "CASHIER" : "QRIS",
 });

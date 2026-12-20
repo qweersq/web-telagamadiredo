@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Banknote, Clock, Loader2, RefreshCw, UtensilsCrossed, X } from 'lucide-react';
 import instance from '../../config/api';
 import { getActiveShiftId } from '../../utils/userProfileHelper';
+import { getPhotoUrl } from '../../utils/photoUrlHelper';
 
 const formatRupiah = (value) =>
   new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(
@@ -181,6 +182,27 @@ const OnlineOrdersModal = ({ isOpen, onClose, onChanged }) => {
                       {draft.landmark ? ` · ${draft.landmark}` : ''}
                       {draft.table_number ? ` · Meja ${draft.table_number}` : ''}
                     </div>
+                    {draft.landmark_photo && (
+                      <a
+                        href={getPhotoUrl(draft.landmark_photo)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-2 inline-flex items-center gap-2 rounded-xl border border-telaga-100 bg-telaga-50/60 p-1.5 pr-3 hover:bg-telaga-100/60"
+                        title="Buka foto lokasi antar"
+                      >
+                        <img
+                          src={getPhotoUrl(draft.landmark_photo)}
+                          alt="Foto lokasi antar"
+                          className="h-14 w-14 rounded-lg object-cover border border-telaga-100"
+                        />
+                        <span className="text-[11px] font-semibold text-telaga-900/70 font-montserrat">
+                          Foto lokasi antar
+                          <span className="block text-[10px] font-normal text-telaga-900/50">
+                            Tap untuk memperbesar
+                          </span>
+                        </span>
+                      </a>
+                    )}
                   </div>
                   <div className="text-right shrink-0">
                     <div className="text-sm font-bold text-telaga-950 font-montserrat">

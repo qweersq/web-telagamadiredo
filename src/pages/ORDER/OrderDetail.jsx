@@ -22,6 +22,7 @@ import ValidationModal from '../../components/OrderDetail/ValidationModal';
 import SuccessModal from '../../components/Modal/SuccessModal';
 import StatusHistoryModal from './components/OrderDetail/StatusHistoryModal';
 import PhotoGalleryModal from '../../components/Modal/PhotoGalleryModal';
+import {getPhotoUrl} from '../../utils/photoUrlHelper';
 import AIItemDetailModal from '../../components/QuickInput/AIItemDetailModal';
 import StepCustomerInfo from './sections/StepCustomerInfo';
 import StepReview from './sections/StepReview';
@@ -1588,6 +1589,33 @@ const OrderDetailContent = () => {
             <span className="inline-flex items-center gap-1.5 rounded-full border border-senja-200 bg-senja-50 px-3 py-1.5 font-montserrat text-xs font-semibold text-senja-700">
               📍 Order dari {orderData.branch_name}
             </span>
+          </div>
+        )}
+
+        {/* Info antar + foto lokasi dari customer */}
+        {(orderData.landmark || orderData.landmark_photo) && (
+          <div className="mb-4 flex items-center gap-3 rounded-xl border border-senja-200 bg-senja-50 px-3 py-2.5">
+            <MapPin className="w-4 h-4 text-senja-700 shrink-0" />
+            <div className="min-w-0 flex-1">
+              <p className="font-montserrat text-[11px] text-senja-700/70">Patokan antar</p>
+              <p className="font-montserrat text-xs font-semibold text-senja-800 truncate">
+                {orderData.landmark || 'Tanpa patokan tertulis'}
+              </p>
+            </div>
+            {orderData.landmark_photo && (
+              <button
+                type="button"
+                onClick={() => handleOpenPhotoGallery([getPhotoUrl(orderData.landmark_photo)], 0)}
+                className="w-12 h-12 rounded-lg overflow-hidden border border-senja-200 shrink-0"
+                title="Lihat foto lokasi antar"
+              >
+                <img
+                  src={getPhotoUrl(orderData.landmark_photo)}
+                  alt="Foto lokasi antar"
+                  className="w-full h-full object-cover"
+                />
+              </button>
+            )}
           </div>
         )}
 

@@ -1,5 +1,7 @@
+import { useRef, useState } from "react";
 import { formatCurrency } from "../../../utils/labelFormatter";
 import { LANDMARK_OPTIONS, PICKUP_INFO, SERVE_MODES } from "../publicOrderConfig";
+import { publicPhotoUrl, uploadLocationPhoto } from "../publicOrderApi";
 
 const inputBase =
   "w-full rounded-xl border bg-boemi-cream/50 px-3 py-2 text-sm text-boemi-earth outline-none transition-colors placeholder:text-boemi-earth/30 font-montserrat";
@@ -105,6 +107,26 @@ const ReviewStep = ({ cart, summary, customer, onCustomerChange, onAdd, onRemove
   const nameMissing = !customer.name.trim();
   const isDelivery = customer.serve_mode === "dine-in";
   const landmarkMissing = isDelivery && !customer.landmark;
+  const photoInputRef = useRef(null);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [photoError, setPhotoError] = useState("");
+
+  const handlePhotoSelected = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    setPhotoError("");
+    setUploadingPhoto(true);
+    try {
+      const path = await uploadLocationPhoto(file);
+      onCustomerChange({ landmark_photo: path });
+    } catch (error) {
+      setPhotoError(error?.message || "Gagal mengunggah foto lokasi");
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
 
   return (
     <div className="mx-auto max-w-md space-y-4 px-4 pb-4 pt-4">
@@ -246,6 +268,7 @@ const ReviewStep = ({ cart, summary, customer, onCustomerChange, onAdd, onRemove
                 onCustomerChange({
                   serve_mode: mode.id,
                   landmark: mode.id === "takeaway" ? "" : customer.landmark,
+                  landmark_photo: mode.id === "takeaway" ? "" : customer.landmark_photo,
                 })
               }
             />
@@ -308,6 +331,65 @@ const ReviewStep = ({ cart, summary, customer, onCustomerChange, onAdd, onRemove
                   Pesanan diantar ke {customer.landmark}.
                 </p>
               )}
+
+              {/* Foto lokasi antar (opsional) — biar kurir lebih cepat menemukan posisi */}
+              <div className="mt-2 border-t border-boemi-sage/60 pt-2">
+                <p className="text-[11px] font-bold text-boemi-earth/60 font-montserrat">
+                  Foto lokasi kamu sekarang{" "}
+                  <span className="font-medium text-boemi-earth/35">(opsional)</span>
+                </p>
+
+                {customer.landmark_photo ? (
+                  <div className="mt-1.5 flex items-center gap-2 rounded-lg border border-boemi-sage/80 bg-white p-1.5">
+                    <img
+                      src={publicPhotoUrl(customer.landmark_photo)}
+                      alt="Foto lokasi antar"
+                      className="h-14 w-14 shrink-0 rounded-md object-cover"
+                    />
+                    <p className="min-w-0 flex-1 text-[10px] leading-snug text-boemi-earth/60 font-montserrat">
+                      Foto tersimpan. Kurir akan melihat foto ini.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => onCustomerChange({ landmark_photo: "" })}
+                      className="shrink-0 rounded-full border border-boemi-sage bg-white px-2 py-1 text-[10px] font-bold text-senja-700 font-montserrat hover:bg-boemi-cream"
+                    >
+                      Hapus
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <input
+                      ref={photoInputRef}
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={handlePhotoSelected}
+                    />
+                    <button
+                      type="button"
+                      disabled={uploadingPhoto}
+                      onClick={() => photoInputRef.current?.click()}
+                      className="mt-1.5 flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-boemi-forest/40 bg-boemi-sky/20 px-2.5 py-2 text-[11px] font-bold text-boemi-forest font-montserrat transition-colors hover:bg-boemi-sky/40 active:scale-95 disabled:opacity-60"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5" aria-hidden>
+                        <path d="M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z" />
+                        <circle cx="12" cy="13" r="3.2" />
+                      </svg>
+                      {uploadingPhoto ? "Mengunggah foto…" : "Ambil / pilih foto lokasi"}
+                    </button>
+                    <p className="mt-1 text-[10px] text-boemi-earth/45 font-montserrat">
+                      Bantu kurir menemukan tempat kamu, mis. foto posisi duduk / meja.
+                    </p>
+                  </>
+                )}
+
+                {photoError && (
+                  <p className="mt-1 text-[10px] font-semibold text-senja-700 font-montserrat">
+                    {photoError}
+                  </p>
+                )}
+              </div>
             </div>
           ) : (
             <div className="rounded-xl border border-boemi-sage/70 bg-boemi-sky/25 px-2.5 py-2">

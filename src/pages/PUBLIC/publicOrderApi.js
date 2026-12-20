@@ -1,5 +1,6 @@
 import axios from "axios";
 import { API_URL } from "../../config/api";
+import { resizeImageFile } from "../ORDER/components/OrderDetail/ImageResizeUtil";
 
 /**
  * Client khusus endpoint publik self-order (tanpa login, tanpa interceptor auth).
@@ -79,3 +80,40 @@ export const syncPublicOrderPayment = (merchantRef) =>
     url: `/public-order/orders/${encodeURIComponent(merchantRef)}/sync`,
     method: "post",
   });
+
+/**
+ * Upload foto lokasi antar (opsional) dari HP customer.
+ * Endpoint publik tanpa login; hasilnya path relatif `public/images/locations/...`.
+ * @param {File} file
+ * @returns {Promise<string>} path foto relatif
+ */
+export const uploadLocationPhoto = async (file) => {
+  if (!file) throw new Error("Foto belum dipilih");
+  if (!String(file.type || "").startsWith("image/")) {
+    throw new Error("File harus berupa gambar");
+  }
+  if (file.size > 10 * 1024 * 1024) throw new Error("Ukuran foto maksimal 10MB");
+
+  // Resize dulu supaya upload dari HP tetap cepat (hasil resize selalu JPEG,
+  // sesuai validasi backend yang hanya menerima JPG/PNG).
+  const resizedBlob = await resizeImageFile(file, { maxWidth: 1280, maxHeight: 1280, quality: 0.75 });
+  const formData = new FormData();
+  formData.append("photo", resizedBlob, "lokasi.jpg");
+
+  const data = await request({
+    url: "/public-order/upload-location",
+    method: "post",
+    data: formData,
+    timeout: 60000,
+  });
+
+  if (!data?.url_photo) throw new Error("Upload gagal: response tidak valid");
+  return data.url_photo;
+};
+
+/** URL lengkap untuk foto hasil upload publik (path relatif dari server). */
+export const publicPhotoUrl = (path) => {
+  if (!path) return "";
+  if (/^https?:\/\//i.test(path)) return path;
+  return `${API_URL}/${String(path).replace(/^\/+/, "")}`;
+};

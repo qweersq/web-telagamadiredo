@@ -298,6 +298,9 @@ export function transformApiToFETemplate(apiOrder) {
     referrer: apiOrder.referrer || null, // Referral customer object
     customer_note: apiOrder.customer_note || '', // Catatan dari customer
     table_number: apiOrder.table_number || '', // Nomor meja (dine-in)
+    serve_mode: apiOrder.serve_mode || null,
+    landmark: apiOrder.landmark || '', // Patokan antar dari customer
+    landmark_photo: apiOrder.landmark_photo || '', // Foto lokasi antar dari customer
     loading: false,
     error: null,
     currentStep: 1
@@ -753,6 +756,11 @@ export function transformOrderListNew(apiOrders) {
       branch_type: order.branch_type || null,
       quantity: order.quantity || 0,
       order_type: order.order_type || 'offline',
+      serve_mode: order.serve_mode || null,
+      table_number: order.table_number || '',
+      landmark: order.landmark || '',
+      landmark_photo: order.landmark_photo || '',
+      customer_note: order.customer_note || '',
       referred_by: order.referred_by || null, // Referral customer ID
       referred_by_phone: order.referred_by_phone || null, // Referral phone number
       referrer: order.referrer || null, // Referral customer object
