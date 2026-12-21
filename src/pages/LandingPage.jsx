@@ -1378,6 +1378,15 @@ const LandingPage = () => {
                 <Link to="/kontak" className="transition hover:text-telaga-800">
                   Kontak Support
                 </Link>
+                <span aria-hidden className="text-telaga-200">|</span>
+                <a
+                  href="https://drive.google.com/file/d/1mzxlx0_CeG1bLo27zf9BLafeV2C2sA8j/view?usp=sharing"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="transition hover:text-telaga-800"
+                >
+                  Telaga Apps
+                </a>
               </nav>
             </div>
             <p className="flex items-center gap-1.5">
