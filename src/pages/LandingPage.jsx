@@ -1380,7 +1380,7 @@ const LandingPage = () => {
                 </Link>
                 <span aria-hidden className="text-telaga-200">|</span>
                 <a
-                  href="https://drive.google.com/file/d/1mzxlx0_CeG1bLo27zf9BLafeV2C2sA8j/view?usp=sharing"
+                  href="https://drive.google.com/file/d/1vImW0dGgzYVxV7wuQXjs2hwdBrUR3baW/view?usp=sharing"
                   target="_blank"
                   rel="noreferrer"
                   className="transition hover:text-telaga-800"
